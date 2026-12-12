@@ -1,0 +1,186 @@
+.student-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.student-notifications {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.student-notification-trigger {
+    position: relative;
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 50%;
+    background: #fff;
+    color: #475569;
+    cursor: pointer;
+    list-style: none;
+}
+
+.student-notification-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.student-notification-trigger svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.student-notification-trigger:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, .35);
+    outline-offset: 2px;
+}
+
+.student-notification-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    display: flex;
+    min-width: 18px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #fff;
+    font-size: .62rem;
+    font-weight: 800;
+}
+
+.student-notification-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 60;
+    width: min(390px, calc(100vw - 24px));
+    max-height: min(72vh, 560px);
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, .18);
+    color: #1e293b;
+}
+
+.student-notification-heading {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+    font-size: .9rem;
+}
+
+.student-notification-heading form,
+.student-notification-meta form {
+    margin: 0;
+}
+
+.student-notification-heading button,
+.student-notification-meta button,
+.student-notification-all {
+    border: 0;
+    background: transparent;
+    color: #4338ca;
+    font-size: .75rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.student-notification-heading button,
+.student-notification-meta button {
+    padding: 0;
+}
+
+.student-notification-entry {
+    padding: 14px 16px;
+    border-bottom: 1px solid #eef2f7;
+    font-size: .8rem;
+}
+
+.student-notification-entry.is-unread {
+    background: #eef2ff;
+}
+
+.student-notification-entry strong {
+    display: block;
+    color: #1e293b;
+}
+
+.student-notification-entry p {
+    margin: 5px 0 10px;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.student-notification-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #64748b;
+    font-size: .7rem;
+}
+
+.student-notification-meta button {
+    text-align: right;
+}
+
+.student-notification-empty {
+    margin: 0;
+    padding: 20px 16px;
+    color: #64748b;
+    font-size: .8rem;
+    line-height: 1.5;
+}
+
+.student-notification-all {
+    display: block;
+    padding: 13px 16px;
+    border-top: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+html[data-theme='dark'] .student-notification-trigger,
+html[data-theme='dark'] .student-notification-panel,
+html[data-theme='dark'] .student-notification-heading {
+    border-color: #334155;
+    background: #111827;
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .student-notification-entry {
+    border-color: #263449;
+}
+
+html[data-theme='dark'] .student-notification-entry.is-unread {
+    background: #1e293b;
+}
+
+html[data-theme='dark'] .student-notification-entry strong {
+    color: #e2e8f0;
+}
+
+html[data-theme='dark'] .student-notification-entry p,
+html[data-theme='dark'] .student-notification-empty,
+html[data-theme='dark'] .student-notification-meta {
+    color: #94a3b8;
+}
+
+html[data-theme='dark'] .student-notification-count {
+    border-color: #111827;
+}
