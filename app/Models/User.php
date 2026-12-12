@@ -11,6 +11,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @property int $id
+ * @property string $role
+ * @property bool $is_active
+ * @property string $registration_status
+ * @property int|null $barangay_id
+ */
 class User extends Authenticatable
 {
     public const REGISTRATION_PENDING = 'pending';

@@ -5,21 +5,23 @@ namespace App\Http\Middleware;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckRole
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        if (! auth()->check()) {
+        $user = $request->user();
+
+        if (! ($user instanceof User)) {
             abort(403, 'Unauthorized action.');
         }
 
-        $user = auth()->user();
         $pendingStudentApproval = $user->role === 'student'
             && $user->registration_status !== User::REGISTRATION_APPROVED;
         if (! $user->is_active || $pendingStudentApproval) {
-            auth()->logout();
+            Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
@@ -30,12 +32,12 @@ class CheckRole
             ]);
         }
 
-        if (auth()->user()->role !== $role) {
+        if ($user->role !== $role) {
             abort(403, 'Unauthorized action.');
         }
 
-        if ($role === 'admin' && ! auth()->user()->barangay_id) {
-            auth()->logout();
+        if ($role === 'admin' && ! $user->barangay_id) {
+            Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
