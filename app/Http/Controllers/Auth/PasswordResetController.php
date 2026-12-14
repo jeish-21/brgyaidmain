@@ -29,9 +29,33 @@ class PasswordResetController extends Controller
 
         $user = User::where('email', $validated['email'])->first();
 
+        $approvedResetUrl = null;
+
         if ($user) {
-            DB::transaction(function () use ($user): void {
+            DB::transaction(function () use ($user, &$approvedResetUrl): void {
                 $lockedUser = User::whereKey($user->getKey())->lockForUpdate()->firstOrFail();
+
+                // If a superadmin already approved this request recently, let the
+                // account owner set a new password right away instead of making
+                // them wait for a reset email that this system never sends.
+                $expireMinutes = (int) config('auth.passwords.users.expire', 60);
+                $approvedRequest = PasswordResetApproval::where('user_id', $lockedUser->getKey())
+                    ->where('status', 'approved')
+                    ->whereNotNull('reviewed_at')
+                    ->where('reviewed_at', '>', now()->subMinutes($expireMinutes))
+                    ->orderByDesc('reviewed_at')
+                    ->first();
+
+                if ($approvedRequest) {
+                    $token = Password::createToken($lockedUser);
+                    $approvedResetUrl = route('password.reset', [
+                        'token' => $token,
+                        'email' => $lockedUser->email,
+                    ]);
+
+                    return;
+                }
+
                 $pendingRequest = PasswordResetApproval::where('user_id', $lockedUser->getKey())
                     ->where('status', 'pending')
                     ->exists();
@@ -52,9 +76,16 @@ class PasswordResetController extends Controller
             });
         }
 
+        if ($approvedResetUrl) {
+            return redirect($approvedResetUrl)->with(
+                'status',
+                'Your password reset request was approved. Set your new password below; this expires in 60 minutes.'
+            );
+        }
+
         return back()->with(
             'status',
-            'If an account with that email exists, the request has been recorded. A superadmin must approve it first; after approval, ask the superadmin for your one-time reset link to set a new password. No email will be sent.'
+            'If an account with that email exists, the request has been recorded. A superadmin must approve it first; after approval, submit this form again with the same email within 60 minutes to set a new password. No email will be sent.'
         );
     }
 

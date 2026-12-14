@@ -245,7 +245,7 @@ class AuthenticationTest extends TestCase
         $this->get('/admin/dashboard')->assertOk();
     }
 
-    public function test_superadmin_approval_issues_one_time_reset_link_for_the_user_to_change_password(): void
+    public function test_approved_user_can_resubmit_same_email_to_set_new_password(): void
     {
         Notification::fake();
 
@@ -256,7 +256,7 @@ class AuthenticationTest extends TestCase
             'email' => $user->email,
         ])->assertSessionHas(
             'status',
-            'If an account with that email exists, the request has been recorded. A superadmin must approve it first; after approval, ask the superadmin for your one-time reset link to set a new password. No email will be sent.'
+            'If an account with that email exists, the request has been recorded. A superadmin must approve it first; after approval, submit this form again with the same email within 60 minutes to set a new password. No email will be sent.'
         );
         $this->post('/forgot-password', ['email' => $user->email]);
 
@@ -275,8 +275,8 @@ class AuthenticationTest extends TestCase
             ->assertSee('text-bg-danger ms-auto">1</span>', false);
 
         $this->patch(route('superadmin.password-reset-requests.approve', $approval))
-            ->assertSessionHas('success', 'Request approved. Show the one-time reset link below only to the account owner; it expires in 60 minutes. No email was sent.')
-            ->assertSessionHas('passwordResetUrl');
+            ->assertSessionHas('success', 'Request approved. Tell the user to submit the forgot-password form again with the same email within 60 minutes to set a new password. No email was sent.')
+            ->assertSessionMissing('passwordResetUrl');
 
         $this->assertDatabaseHas('password_reset_approvals', [
             'id' => $approval->id,
@@ -290,12 +290,17 @@ class AuthenticationTest extends TestCase
         // Approval alone must not change the password yet.
         $this->assertSame($passwordBeforeApproval, $user->fresh()->password);
 
-        $resetUrl = session('passwordResetUrl');
-        $this->assertIsString($resetUrl);
-        $token = basename((string) parse_url($resetUrl, PHP_URL_PATH));
-
-        // The account owner opens the one-time link and sets the new password.
+        // The account owner submits the forgot-password form again with the
+        // same email and is taken straight to the set-new-password form.
         $this->post(route('logout'));
+
+        $resetResponse = $this->post('/forgot-password', ['email' => $user->email])
+            ->assertRedirect();
+
+        $resetUrl = $resetResponse->headers->get('Location');
+        $this->assertIsString($resetUrl);
+        $this->assertStringContainsString('/reset-password/', $resetUrl);
+        $token = basename((string) parse_url($resetUrl, PHP_URL_PATH));
 
         $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
             ->assertOk()
@@ -314,7 +319,7 @@ class AuthenticationTest extends TestCase
             'status' => 'used',
         ]);
 
-        // The same link cannot be used twice.
+        // The same reset cannot be used twice.
         $this->post(route('password.update'), [
             'token' => $token,
             'email' => $user->email,
@@ -323,6 +328,39 @@ class AuthenticationTest extends TestCase
         ])->assertSessionHasErrors('email');
 
         $this->assertTrue(Hash::check('brand-new-password', $user->fresh()->password));
+    }
+
+    public function test_expired_approved_reset_request_requires_a_new_approval(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create();
+        $this->post('/forgot-password', ['email' => $user->email]);
+        $approval = PasswordResetApproval::where('user_id', $user->id)->firstOrFail();
+
+        $superadmin = User::factory()->create();
+        $superadmin->forceFill(['role' => 'superadmin'])->save();
+
+        $this->actingAs($superadmin)
+            ->patch(route('superadmin.password-reset-requests.approve', $approval))
+            ->assertSessionHas('success');
+
+        $approval->forceFill(['reviewed_at' => now()->subMinutes(61)])->save();
+
+        $this->post(route('logout'));
+
+        // Resubmitting after the 60-minute window must not open the reset form.
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertSessionHas(
+                'status',
+                'If an account with that email exists, the request has been recorded. A superadmin must approve it first; after approval, submit this form again with the same email within 60 minutes to set a new password. No email will be sent.'
+            );
+
+        $this->assertDatabaseHas('password_reset_approvals', [
+            'user_id' => $user->id,
+            'status' => 'pending',
+        ]);
+        $this->assertSame(2, PasswordResetApproval::where('user_id', $user->id)->count());
     }
 
     public function test_password_reset_requests_are_generic_for_unknown_emails_and_rejectable_by_superadmins(): void

@@ -8,19 +8,11 @@
 @section('content')
     <div class="page-heading">
         <h1>Password reset requests</h1>
-        <p class="mb-0 text-secondary">Approve a verified request to issue a one-time password reset link. No reset email is sent; show the link only to the account owner.</p>
+        <p class="mb-0 text-secondary">Approve a verified request. After approval, the user submits the forgot-password form again with the same email to set a new password within 60 minutes. No reset email is sent.</p>
     </div>
 
     @if (session('success'))
         <div class="alert alert-success" role="status">{{ session('success') }}</div>
-    @endif
-
-    @if (session('passwordResetUrl'))
-        <div class="alert alert-warning" role="alert">
-            <div class="fw-semibold">One-time password reset link &mdash; show only to the account owner. It expires in 60 minutes and works once:</div>
-            <label class="visually-hidden" for="password-reset-url">One-time password reset link</label>
-            <input id="password-reset-url" class="form-control mt-2" type="text" readonly value="{{ session('passwordResetUrl') }}" onclick="this.select()">
-        </div>
     @endif
     @if ($errors->any())
         <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
@@ -64,7 +56,7 @@
                                         <form method="POST" action="{{ route('superadmin.password-reset-requests.approve', $resetRequest) }}">
                                             @csrf
                                             @method('PATCH')
-                                            <button class="btn btn-sm btn-success">Approve &amp; issue reset link</button>
+                                            <button class="btn btn-sm btn-success">Approve reset request</button>
                                         </form>
                                         <form method="POST" action="{{ route('superadmin.password-reset-requests.reject', $resetRequest) }}">
                                             @csrf
