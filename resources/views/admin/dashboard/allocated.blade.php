@@ -155,25 +155,25 @@
                 <!-- Card 1 -->
                 <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">TOTAL ALLOCATED</p>
-                    <h3 class="text-3xl font-extrabold text-slate-900 mt-2">₱600K</h3>
+                    <h3 class="text-2xl font-extrabold whitespace-nowrap text-slate-900 mt-2">₱600K</h3>
                     <p class="text-[11px] text-slate-500 mt-2 font-medium">Approved annual fund</p>
                 </div>
                 <!-- Card 2 -->
                 <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">DISBURSED</p>
-                    <h3 class="text-3xl font-extrabold text-emerald-600 mt-2">₱450K</h3>
+                    <h3 class="text-2xl font-extrabold whitespace-nowrap text-emerald-600 mt-2">₱450K</h3>
                     <p class="text-[11px] text-slate-500 mt-2 font-medium">85 grantees paid</p>
                 </div>
                 <!-- Card 3 -->
                 <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">COMMITTED</p>
-                    <h3 class="text-3xl font-extrabold text-amber-600 mt-2">₱30K</h3>
+                    <h3 class="text-2xl font-extrabold whitespace-nowrap text-amber-600 mt-2">₱30K</h3>
                     <p class="text-[11px] text-slate-500 mt-2 font-medium">6 approved awards</p>
                 </div>
                 <!-- Card 4 -->
                 <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">AVAILABLE</p>
-                    <h3 class="text-3xl font-extrabold text-slate-900 mt-2">₱120K</h3>
+                    <h3 class="text-2xl font-extrabold whitespace-nowrap text-slate-900 mt-2">₱120K</h3>
                     <p class="text-[11px] text-slate-500 mt-2 font-medium">20.0% uncommitted</p>
                 </div>
             </div>
@@ -389,3 +389,4 @@
 
 </body>
 </html>
+
