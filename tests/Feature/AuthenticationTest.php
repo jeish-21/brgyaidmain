@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\StudentPortalNotification;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -244,7 +245,7 @@ class AuthenticationTest extends TestCase
         $this->get('/admin/dashboard')->assertOk();
     }
 
-    public function test_superadmin_approval_requires_manual_follow_up_and_sends_no_email(): void
+    public function test_superadmin_approval_issues_one_time_reset_link_for_the_user_to_change_password(): void
     {
         Notification::fake();
 
@@ -255,7 +256,7 @@ class AuthenticationTest extends TestCase
             'email' => $user->email,
         ])->assertSessionHas(
             'status',
-            'If an account with that email exists, the request has been recorded. Contact a superadmin in person to verify your identity and complete the reset; no email will be sent.'
+            'If an account with that email exists, the request has been recorded. A superadmin must approve it first; after approval, ask the superadmin for your one-time reset link to set a new password. No email will be sent.'
         );
         $this->post('/forgot-password', ['email' => $user->email]);
 
@@ -274,7 +275,8 @@ class AuthenticationTest extends TestCase
             ->assertSee('text-bg-danger ms-auto">1</span>', false);
 
         $this->patch(route('superadmin.password-reset-requests.approve', $approval))
-            ->assertSessionHas('success', 'Request approved for manual, identity-verified follow-up. No email was sent.');
+            ->assertSessionHas('success', 'Request approved. Show the one-time reset link below only to the account owner; it expires in 60 minutes. No email was sent.')
+            ->assertSessionHas('passwordResetUrl');
 
         $this->assertDatabaseHas('password_reset_approvals', [
             'id' => $approval->id,
@@ -284,7 +286,43 @@ class AuthenticationTest extends TestCase
 
         Notification::assertSentTo($user, StudentPortalNotification::class);
         Notification::assertNotSentTo($user, ResetPassword::class);
+
+        // Approval alone must not change the password yet.
         $this->assertSame($passwordBeforeApproval, $user->fresh()->password);
+
+        $resetUrl = session('passwordResetUrl');
+        $this->assertIsString($resetUrl);
+        $token = basename((string) parse_url($resetUrl, PHP_URL_PATH));
+
+        // The account owner opens the one-time link and sets the new password.
+        $this->post(route('logout'));
+
+        $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
+            ->assertOk()
+            ->assertSee('Choose a new password');
+
+        $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'brand-new-password',
+            'password_confirmation' => 'brand-new-password',
+        ])->assertRedirect(route('login'));
+
+        $this->assertTrue(Hash::check('brand-new-password', $user->fresh()->password));
+        $this->assertDatabaseHas('password_reset_approvals', [
+            'id' => $approval->id,
+            'status' => 'used',
+        ]);
+
+        // The same link cannot be used twice.
+        $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'another-password',
+            'password_confirmation' => 'another-password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertTrue(Hash::check('brand-new-password', $user->fresh()->password));
     }
 
     public function test_password_reset_requests_are_generic_for_unknown_emails_and_rejectable_by_superadmins(): void

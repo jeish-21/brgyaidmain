@@ -127,7 +127,7 @@ class StudentPortalNotification extends Notification
         return $approved
             ? new self(
                 'Password reset request approved',
-                'Your request was approved for manual follow-up. Contact a superadmin to verify your identity and complete the reset; this approval does not change your password.',
+                'Your request was approved. Ask a superadmin for your one-time password reset link, open it, and set a new password. Approval alone does not change your password.',
                 'View reset instructions',
                 route('password.request', [], false),
             )

@@ -9,6 +9,7 @@ use App\Notifications\StudentPortalNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -26,7 +27,9 @@ class PasswordResetApprovalController extends Controller
 
     public function approve(PasswordResetApproval $passwordResetApproval): RedirectResponse
     {
-        DB::transaction(function () use ($passwordResetApproval): void {
+        $resetUrl = null;
+
+        DB::transaction(function () use ($passwordResetApproval, &$resetUrl): void {
             $approval = PasswordResetApproval::with('user')
                 ->whereKey($passwordResetApproval->getKey())
                 ->lockForUpdate()
@@ -37,6 +40,14 @@ class PasswordResetApprovalController extends Controller
                     'request' => 'This password reset request has already been reviewed.',
                 ]);
             }
+
+            // Issue a one-time Laravel password reset token. The plain token is
+            // only exposed in the redirect flash below; the broker stores a hash.
+            $token = Password::createToken($approval->user);
+            $resetUrl = route('password.reset', [
+                'token' => $token,
+                'email' => $approval->user->email,
+            ]);
 
             if ($approval->user->role === 'student') {
                 $approval->user->notify(StudentPortalNotification::passwordResetDecision(true));
@@ -52,11 +63,13 @@ class PasswordResetApprovalController extends Controller
             AuditLog::record(
                 'approved',
                 'password_reset',
-                'Password reset request approved for manual follow-up for '.$approval->user->email.'.'
+                'Password reset request approved and one-time reset link issued for '.$approval->user->email.'.'
             );
         });
 
-        return back()->with('success', 'Request approved for manual, identity-verified follow-up. No email was sent.');
+        return back()
+            ->with('success', 'Request approved. Show the one-time reset link below only to the account owner; it expires in 60 minutes. No email was sent.')
+            ->with('passwordResetUrl', $resetUrl);
     }
 
     public function reject(Request $request, PasswordResetApproval $passwordResetApproval): RedirectResponse

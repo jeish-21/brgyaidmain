@@ -54,7 +54,7 @@ class PasswordResetController extends Controller
 
         return back()->with(
             'status',
-            'If an account with that email exists, the request has been recorded. Contact a superadmin in person to verify your identity and complete the reset; no email will be sent.'
+            'If an account with that email exists, the request has been recorded. A superadmin must approve it first; after approval, ask the superadmin for your one-time reset link to set a new password. No email will be sent.'
         );
     }
 
@@ -75,9 +75,13 @@ class PasswordResetController extends Controller
             'password_confirmation' => ['required', 'same:password'],
         ]);
 
+        $resetUser = null;
+
         $status = Password::reset(
             $validated,
-            function (User $user, string $password): void {
+            function (User $user, string $password) use (&$resetUser): void {
+                $resetUser = $user;
+
                 $user->forceFill([
                     'password' => $password,
                     'remember_token' => Str::random(60),
@@ -88,6 +92,14 @@ class PasswordResetController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
+            if ($resetUser) {
+                PasswordResetApproval::where('user_id', $resetUser->getKey())
+                    ->where('status', 'approved')
+                    ->latest()
+                    ->first()
+                    ?->update(['status' => 'used']);
+            }
+
             return redirect()->route('login')->with('status', __($status));
         }
 

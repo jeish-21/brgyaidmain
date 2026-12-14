@@ -13,7 +13,7 @@
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h1 class="h4 mb-3">Forgot your password?</h1>
-                <p class="text-muted">Enter the email address used for your account to request a password reset. Since this system does not send email, you must contact a superadmin in person to verify your identity and complete the reset.</p>
+                <p class="text-muted">Enter the email address used for your account to request a password reset. Since this system does not send email, a superadmin must approve your request first. After approval, ask the superadmin for your one-time reset link (valid for 60 minutes) to set a new password.</p>
 
                 @if (session('status'))
                     <div class="alert alert-success">{{ session('status') }}</div>

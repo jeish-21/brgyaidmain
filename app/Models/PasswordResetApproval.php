@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PasswordResetApproval extends Model
 {
-    public const STATUSES = ['pending', 'approved', 'rejected'];
+    public const STATUSES = ['pending', 'approved', 'rejected', 'used'];
 
     protected $fillable = [
         'user_id',
