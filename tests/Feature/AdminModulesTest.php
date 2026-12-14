@@ -621,8 +621,14 @@ class AdminModulesTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.audit.index'))
             ->assertOk()
-            ->assertSee('Budget record updated.')
-            ->assertSee('budget');
+            ->assertSee('updated')
+            ->assertSee('Budget');
+
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'updated',
+            'module' => 'budget',
+            'description' => 'Budget record updated.',
+        ]);
     }
 
     public function test_superadmin_search_finds_system_sections_accounts_and_audit_activity(): void

@@ -106,7 +106,7 @@ class AdminDocumentVerificationTest extends TestCase
 
         $notification = $student->notifications()->firstOrFail();
         $this->post(route('student.notifications.read', $notification->id))
-            ->assertRedirect('/student/applications/'.$application->id);
+            ->assertRedirect(route('student.applications.show', $application));
 
         $this->assertNotNull($notification->fresh()->read_at);
 

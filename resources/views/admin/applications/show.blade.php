@@ -205,7 +205,7 @@
                         </span>
                         <div>
                             <h2 id="prescreening-heading" class="text-sm font-bold text-slate-900">Pre-screening indicators</h2>
-                            <p class="mt-1 text-xs leading-relaxed text-slate-500">For staff guidance only. Final eligibility and documents require manual review.</p>
+                            <p class="mt-1 text-xs leading-relaxed text-slate-500">For staff guidance only; do not automatically approve or reject based on these indicators. Final eligibility and documents require manual review.</p>
                         </div>
                     </div>
                     <dl class="mt-5 space-y-4">
