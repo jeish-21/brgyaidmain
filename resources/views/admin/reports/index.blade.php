@@ -68,7 +68,7 @@
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Confirmed disbursed</p>
                     <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">Paid</span>
                 </div>
-                <p class="mt-3 text-2xl font-bold text-slate-900">₱{{ number_format($totalDisbursed, 2) }}</p>
+                <p class="mt-3 text-3xl font-extrabold text-slate-900">₱{{ number_format($totalDisbursed, 2) }}</p>
                 <p class="mt-1 text-xs text-slate-500">Payment-confirmed ledger entries</p>
             </a>
             <a href="{{ route('admin.reports.active', array_filter($filters)) }}" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300">
@@ -76,7 +76,7 @@
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Approved applications</p>
                     <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">{{ number_format($totalApplications) }} total</span>
                 </div>
-                <p class="mt-3 text-2xl font-bold text-slate-900">{{ number_format($approvedCount) }} records</p>
+                <p class="mt-3 text-3xl font-extrabold text-slate-900">{{ number_format($approvedCount) }} records</p>
                 <p class="mt-1 text-xs text-slate-500">Approval is not treated as a confirmed payment</p>
             </a>
             <a href="{{ route('admin.reports.gwa', array_filter($filters)) }}" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300">
@@ -84,7 +84,7 @@
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Average recorded GWA</p>
                     <span class="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700">{{ $gwaScale }}</span>
                 </div>
-                <p class="mt-3 text-2xl font-bold text-slate-900">{{ $averageGwa === null ? 'Not available' : number_format($averageGwa, 2) }}</p>
+                <p class="mt-3 text-3xl font-extrabold text-slate-900">{{ $averageGwa === null ? 'Not available' : number_format($averageGwa, 2) }}</p>
                 <p class="mt-1 text-xs text-slate-500">Numeric values on a consistent recorded scale</p>
             </a>
             <a href="{{ route('admin.reports.renew', array_filter($filters)) }}" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300">
@@ -92,7 +92,7 @@
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tracked renewal rate</p>
                     <span class="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">{{ number_format($renewedCount) }} renewed</span>
                 </div>
-                <p class="mt-3 text-2xl font-bold text-slate-900">{{ $renewalRate === null ? 'Not tracked' : number_format($renewalRate, 1).'%' }}</p>
+                <p class="mt-3 text-3xl font-extrabold text-slate-900">{{ $renewalRate === null ? 'Not tracked' : number_format($renewalRate, 1).'%' }}</p>
                 <p class="mt-1 text-xs text-slate-500">{{ number_format($eligibleRenewals) }} explicitly tracked candidates</p>
             </a>
         </section>
@@ -354,3 +354,4 @@
         </form>
     </dialog>
 @endsection
+
