@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Applications | BrgyAid</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    @vite(['resources/css/theme.css', 'resources/js/theme.js'])
+    @vite(['resources/css/theme.css', 'resources/css/app.css', 'resources/js/theme.js'])
     <script>(function () { const savedTheme = localStorage.getItem('brgyaid-theme'); document.documentElement.dataset.theme = (savedTheme === null ? localStorage.getItem('brgyaid-superadmin-theme') : savedTheme) === 'dark' ? 'dark' : 'light'; })();</script>
 </head>
 <body class="student-app">

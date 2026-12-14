@@ -12,7 +12,7 @@
             @csrf
             <section class="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
                 <div>
-                    <label for="program" class="mb-1 block text-sm font-semibold text-slate-700">Target scholarship program</label>
+                    <label for="program" class="mb-1 block text-sm font-semibold text-slate-700">Target cash assistance program</label>
                     <input id="program" name="program" list="program-options" required maxlength="100" value="{{ old('program') }}" placeholder="Choose a program or enter its exact name" class="w-full rounded-lg border-slate-300">
                     <datalist id="program-options">@foreach ($programOptions as $option)<option value="{{ $option }}">@endforeach</datalist>
                     @error('program')<p class="mt-1 text-sm text-rose-700">{{ $message }}</p>@enderror

@@ -21,7 +21,7 @@
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Program</p><p class="mt-1 font-semibold text-slate-900">{{ $transaction->program }}</p></div>
                     <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Amount</p><p class="mt-1 text-xl font-bold text-slate-900">₱{{ number_format((float) $transaction->amount, 2) }}</p></div>
-                    <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Status</p><p class="mt-1 font-semibold text-slate-900">{{ $transaction->status === 'committed' ? 'Committed for future release' : 'Recorded' }}</p></div>
+                    <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Status</p><p class="mt-1 font-semibold text-slate-900">{{ $transaction->status === 'committed' ? 'Committed — payment not yet confirmed' : ($transaction->type === 'disbursement' ? 'Disbursed' : 'Recorded') }}</p></div>
                     @if ($transaction->schedule_locked_at)<div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Schedule</p><p class="mt-1 font-semibold text-slate-900">Locked {{ $transaction->schedule_locked_at->format('M d, Y g:i A') }}</p></div>@endif
                     <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Beneficiary</p><p class="mt-1 font-semibold text-slate-900">{{ $transaction->beneficiary ?: $transaction->application?->full_name ?: 'Not linked to an applicant' }}</p></div>
                 </div>
@@ -65,16 +65,16 @@
                 </section>
                 @if ($transaction->type === 'disbursement' && $transaction->status === 'committed')
                     <section class="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
-                        <h3 class="font-bold text-emerald-950">Complete release</h3>
+                        <h3 class="font-bold text-emerald-950">Confirm disbursement</h3>
                         @if ($transaction->transaction_date->isFuture())
-                            <p class="mt-1 text-sm text-emerald-900">This release is scheduled for {{ $transaction->transaction_date->format('M d, Y') }}. It cannot be completed before that date.</p>
+                            <p class="mt-1 text-sm text-emerald-900">This release is committed, not paid, and is scheduled for {{ $transaction->transaction_date->format('M d, Y') }}. Payment cannot be confirmed before that date.</p>
                         @else
-                            <p class="mt-1 text-sm text-emerald-900">Confirm only after the actual disbursement has been completed.</p>
+                            <p class="mt-1 text-sm text-emerald-900">Make the payment outside BrgyAid first. Then confirm it here; this updates the ledger but does not transfer funds.</p>
                             <form method="POST" action="{{ route('admin.budget.complete', $transaction) }}" class="mt-3 space-y-3">
                                 @csrf
-                                <label class="flex items-start gap-2 text-xs leading-5 text-emerald-950"><input type="checkbox" name="payment_confirmed" value="1" required class="mt-1 rounded border-emerald-400 text-emerald-700"><span>I confirm this disbursement was completed. This changes the ledger status; it does not transmit funds.</span></label>
+                                <label class="flex items-start gap-2 text-xs leading-5 text-emerald-950"><input type="checkbox" name="payment_confirmed" value="1" required class="mt-1 rounded border-emerald-400 text-emerald-700"><span>I confirm the beneficiary has actually been paid. This changes the ledger status only; it does not transmit funds.</span></label>
                                 @error('payment_confirmed')<p class="text-sm text-rose-700">{{ $message }}</p>@enderror
-                                <button class="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white">Mark as disbursed</button>
+                                <button class="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white">Confirm payment and mark as disbursed</button>
                             </form>
                         @endif
                     </section>

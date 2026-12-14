@@ -73,6 +73,8 @@ class AdminBudgetWorkspaceTest extends TestCase
         $this->actingAs($admin);
         $this->createTransaction($admin, 'allotment', 'TAP', 10000, 2025, 'BT-WS-2025-ALLOC');
         $this->createTransaction($admin, 'disbursement', 'TAP', 2000, 2025, 'BT-WS-2025-PAID');
+        $committed = $this->createTransaction($admin, 'disbursement', 'TAP', 1500, 2025, 'BT-WS-2025-COMMITTED');
+        $committed->update(['status' => 'committed']);
         $this->createTransaction($admin, 'allotment', 'Skills', 7000, 2026, 'BT-WS-2026-OTHER');
 
         $this->get(route('admin.budget.index', ['fiscal_year' => 2025, 'program' => 'TAP']))
@@ -82,6 +84,16 @@ class AdminBudgetWorkspaceTest extends TestCase
             ->assertSee('BT-WS-2025-ALLOC')
             ->assertDontSee('BT-WS-2026-OTHER');
 
+        $this->get(route('admin.budget.index', [
+            'fiscal_year' => 2025,
+            'program' => 'TAP',
+            'status' => 'committed',
+        ]))
+            ->assertOk()
+            ->assertSee('BT-WS-2025-COMMITTED')
+            ->assertDontSee('BT-WS-2025-PAID')
+            ->assertSee('View committed releases');
+
         $this->get(route('admin.budget.export', [
             'format' => 'csv',
             'fiscal_year' => 2025,
@@ -90,7 +102,7 @@ class AdminBudgetWorkspaceTest extends TestCase
         ]))
             ->assertOk()
             ->assertHeader('content-type', 'text/csv; charset=UTF-8')
-            ->assertStreamedContent("Reference,Amount\nBT-WS-2025-ALLOC,10000.00\nBT-WS-2025-PAID,2000.00\n");
+            ->assertStreamedContent("Reference,Amount\nBT-WS-2025-ALLOC,10000.00\nBT-WS-2025-PAID,2000.00\nBT-WS-2025-COMMITTED,1500.00\n");
 
         $this->get(route('admin.budget.export', [
             'format' => 'excel',
@@ -123,7 +135,7 @@ class AdminBudgetWorkspaceTest extends TestCase
             ->assertSee('Record allotment update');
         $this->get(route('admin.budget.disbursement.create'))
             ->assertOk()
-            ->assertSee('Record individual disbursement');
+            ->assertSee('Commit one-off release');
         $this->post(route('admin.budget.allotment.store'), [
             'program' => 'TAP',
             'amount' => 20000,
@@ -215,6 +227,11 @@ class AdminBudgetWorkspaceTest extends TestCase
         $this->actingAs($admin);
         $this->createTransaction($admin, 'allotment', 'TAP', 20000, 2027, 'FY-27-ALLOT');
         $release = $this->createTransaction($admin, 'disbursement', 'TAP', 5000, 2027, 'FY-27-RELEASE');
+        $this->post(route('admin.budget.complete', $release), [
+            'payment_confirmed' => '1',
+        ])->assertSessionHasErrors('status');
+        $this->assertSame('recorded', $release->fresh()->status);
+
         $release->update([
             'status' => 'committed',
             'transaction_date' => today()->addDays(2)->toDateString(),
@@ -226,6 +243,11 @@ class AdminBudgetWorkspaceTest extends TestCase
         $this->assertSame('committed', $release->fresh()->status);
 
         $release->update(['transaction_date' => today()->toDateString()]);
+        $this->get(route('admin.budget.show', $release))
+            ->assertOk()
+            ->assertSee('Confirm disbursement')
+            ->assertSee('Make the payment outside BrgyAid first.')
+            ->assertSee('Confirm payment and mark as disbursed');
         $this->post(route('admin.budget.complete', $release), [
             'payment_confirmed' => '1',
         ])->assertRedirect(route('admin.budget.show', $release));

@@ -14,8 +14,8 @@
         @include('student.partials.topbar')
 <main class="container py-5" style="max-width: 900px;">
         <div class="mb-4">
-            <h1 class="h3 mb-1">New Scholarship Application</h1>
-            <p class="text-muted">Submit an application for an active scholarship.</p>
+            <h1 class="h3 mb-1">New Application</h1>
+            <p class="text-muted">Submit an application for an active assistance program.</p>
         </div>
 @if (session('error'))
     <div role="alert" class="alert alert-warning">{{ session('error') }}</div>

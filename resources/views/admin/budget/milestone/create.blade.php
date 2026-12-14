@@ -1,12 +1,12 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Release approved applicants')
-@section('pageTitle', 'Release scholarship funds')
+@section('title', 'Commit releases')
+@section('pageTitle', 'Commit releases')
 @section('activePage', 'budget')
 
 @section('content')
     <div class="mx-auto max-w-6xl space-y-6">
-        <header><a href="{{ route('admin.budget.index', ['fiscal_year' => $fiscalYear]) }}" class="text-sm font-semibold text-indigo-700 no-underline">← Back to budget workspace</a><h2 class="mt-3 text-2xl font-bold text-slate-900">Release approved scholarship funds</h2><p class="mt-1 text-sm text-slate-600">Select approved applicants. Each release amount is taken from that applicant’s linked scholarship record.</p></header>
+        <header><a href="{{ route('admin.budget.index', ['fiscal_year' => $fiscalYear]) }}" class="text-sm font-semibold text-indigo-700 no-underline">← Back to budget workspace</a><h2 class="mt-3 text-2xl font-bold text-slate-900">Commit approved applicants for release</h2><p class="mt-1 text-sm text-slate-600">Approval makes an application eligible; it does not mean assistance has been paid. Committing reserves the amount in the budget. Payment is confirmed separately after it is actually made.</p></header>
         @if ($errors->any())<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><p class="font-semibold">Release blocked.</p><ul class="mt-1 list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 
         <form method="GET" action="{{ route('admin.budget.milestone.create') }}" class="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
@@ -20,7 +20,7 @@
                 @csrf
                 <input type="hidden" name="program" value="{{ $program }}"><input type="hidden" name="fiscal_year" value="{{ $fiscalYear }}">
                 <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
-                    <div class="flex flex-wrap items-start justify-between gap-3"><div><h3 class="font-bold text-slate-900">Eligible applicants · {{ $program }}</h3><p class="mt-1 text-sm text-slate-500">Applicants already linked to a disbursement in FY {{ $fiscalYear }} are excluded.</p></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">{{ $eligibleApplications->count() }} eligible</span></div>
+                    <div class="flex flex-wrap items-start justify-between gap-3"><div><h3 class="font-bold text-slate-900">Approved applicants eligible to commit · {{ $program }}</h3><p class="mt-1 text-sm text-slate-500">Applicants already linked to a release in FY {{ $fiscalYear }} are excluded.</p></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">{{ $eligibleApplications->count() }} eligible</span></div>
                     <label class="flex items-center gap-2 text-sm font-semibold text-indigo-800"><input id="select-all-applicants" type="checkbox" class="rounded border-slate-300 text-indigo-600">Select all eligible applicants</label>
                     <div class="divide-y divide-slate-100 rounded-lg border border-slate-200">
                         @forelse ($eligibleApplications as $application)
@@ -42,7 +42,7 @@
                 </section>
 
                 <aside class="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-                    <h3 class="border-b border-slate-100 pb-3 font-bold text-slate-900">Release review</h3>
+                    <h3 class="border-b border-slate-100 pb-3 font-bold text-slate-900">Commit review</h3>
                     <dl class="space-y-3 text-sm">
                         <div class="flex justify-between gap-3"><dt class="text-slate-600">Selected applicants</dt><dd id="selected-applicant-count" class="font-bold text-slate-900">0</dd></div>
                         <div class="flex justify-between gap-3 border-b border-slate-100 pb-3"><dt class="text-slate-600">Total release amount</dt><dd id="selected-release-total" class="font-bold text-indigo-800">₱0.00</dd></div>
@@ -51,13 +51,13 @@
                         <p class="font-bold">Pre-disbursement checks</p>
                         <ul class="list-inside list-disc space-y-1"><li>Only Approved applications with linked scholarship amounts are listed.</li><li>Duplicate applicant releases for this fiscal year are excluded and checked again on submit.</li><li>Available allotment is rechecked atomically before entries are saved.</li></ul>
                     </div>
-                    <div><label for="release_date" class="mb-1 block text-sm font-semibold text-slate-700">Release / scheduled date</label><input id="release_date" type="date" name="release_date" min="{{ now()->format('Y-m-d') }}" value="{{ old('release_date', now()->format('Y-m-d')) }}" required class="w-full rounded-lg border-slate-300">@error('release_date')<p class="mt-1 text-sm text-rose-700">{{ $message }}</p>@enderror<p class="mt-1 text-xs text-slate-500">All dates create committed entries that reserve funds. Confirm actual payment from each transaction page before it is counted as disbursed.</p></div>
+                    <div><label for="release_date" class="mb-1 block text-sm font-semibold text-slate-700">Scheduled payment date</label><input id="release_date" type="date" name="release_date" min="{{ now()->format('Y-m-d') }}" value="{{ old('release_date', now()->format('Y-m-d')) }}" required class="w-full rounded-lg border-slate-300">@error('release_date')<p class="mt-1 text-sm text-rose-700">{{ $message }}</p>@enderror<p class="mt-1 text-xs text-slate-500">Committing reserves funds only. After actual payment, open each committed transaction and click “Mark as disbursed.”</p></div>
                     <div><label for="description" class="mb-1 block text-sm font-semibold text-slate-700">Release note (optional)</label><textarea id="description" name="description" rows="3" maxlength="5000" class="w-full rounded-lg border-slate-300" placeholder="Optional batch or payment note">{{ old('description') }}</textarea>@error('description')<p class="mt-1 text-sm text-rose-700">{{ $message }}</p>@enderror</div>
-                    <label class="flex items-start gap-2 rounded-lg border border-slate-200 p-3 text-xs leading-5 text-slate-700"><input type="checkbox" name="authorization_confirmed" value="1" required class="mt-1 rounded border-slate-300 text-indigo-600"><span>I confirm these selected applicants are authorized for the listed scholarship amounts. This records the admin action; it does not claim a chairman signature or initiate a bank transfer.</span></label>
+                    <label class="flex items-start gap-2 rounded-lg border border-slate-200 p-3 text-xs leading-5 text-slate-700"><input type="checkbox" name="authorization_confirmed" value="1" required class="mt-1 rounded border-slate-300 text-indigo-600"><span>I authorize committing these selected amounts for release. This reserves funds only; it does not confirm payment or initiate a bank transfer.</span></label>
                     @error('authorization_confirmed')<p class="text-sm text-rose-700">{{ $message }}</p>@enderror
-                    <button type="submit" @disabled($eligibleApplications->isEmpty()) class="w-full rounded-lg bg-indigo-700 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">Authorize and reserve selected releases</button>
+                    <button type="submit" @disabled($eligibleApplications->isEmpty()) class="w-full rounded-lg bg-indigo-700 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">Commit selected releases</button>
                     <a href="{{ route('admin.budget.milestone.create') }}" class="block text-center text-sm font-semibold text-slate-600 no-underline">Change program</a>
-                    <a href="{{ route('admin.budget.disbursement.create') }}" class="block text-center text-xs font-semibold text-indigo-700 no-underline">Record one-off disbursement instead</a>
+                    <a href="{{ route('admin.budget.disbursement.create') }}" class="block text-center text-xs font-semibold text-indigo-700 no-underline">Commit a one-off release instead</a>
                 </aside>
             </form>
         @else

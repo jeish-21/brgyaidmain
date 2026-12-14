@@ -78,7 +78,7 @@ class InterviewController extends Controller
         }
         $selectedAppointment = $appointments->first(function (array $appointment) use ($filters): bool {
             return (int) $appointment['interview']->id === (int) ($filters['interview_id'] ?? 0)
-                && (int) $appointment['application']->id === (int) ($filters['application_id'] ?? 0);
+                && (int) ($appointment['application']?->id ?? 0) === (int) ($filters['application_id'] ?? 0);
         }) ?? $appointments->first();
         $availableSlots = Interview::withCount('bookings')
             ->where('status', 'scheduled')
@@ -95,7 +95,7 @@ class InterviewController extends Controller
             ->where('action', 'rescheduled')
             ->whereDate('created_at', $date->toDateString())
             ->count();
-        $auditLogs = $selectedAppointment
+        $auditLogs = $selectedAppointment && $selectedAppointment['application']
             ? AuditLog::query()
                 ->where('module', 'interviews')
                 ->where('description', 'like', '%application #'.$selectedAppointment['application']->id.'%')
@@ -258,7 +258,7 @@ class InterviewController extends Controller
         $studentNotified = $application->user?->role === 'student';
         if ($studentNotified) {
             $application->user->notify(
-                StudentPortalNotification::interviewBooked($application, $newInterview, true)
+                StudentPortalNotification::interviewScheduled($application, $newInterview, true)
             );
         }
 
@@ -283,7 +283,12 @@ class InterviewController extends Controller
         $this->ensureApplicationIsNotAlreadyScheduled($data['application_id'] ?? null);
         $this->ensureNoRoomConflict($data);
         $data['created_by'] = $request->user()->id;
-        Interview::create($data);
+        $interview = Interview::create($data)->load('application.user');
+        if ($interview->application?->user?->role === 'student') {
+            $interview->application->user->notify(
+                StudentPortalNotification::interviewScheduled($interview->application, $interview)
+            );
+        }
 
         return redirect()->route('admin.interviews.index')->with('success', 'Interview slot created.');
     }
@@ -299,28 +304,24 @@ class InterviewController extends Controller
         if (($data['application_id'] ?? null) !== $interview->application_id) {
             $this->ensureApplicationIsNotAlreadyScheduled($data['application_id'] ?? null, $interview);
         }
-        $occupiedSeats = $interview->bookings()->count() + ($interview->application_id ? 1 : 0);
-
-        if ($data['capacity'] < $occupiedSeats) {
-            throw ValidationException::withMessages([
-                'capacity' => 'Capacity cannot be lower than the number of applicants already booked.',
-            ]);
-        }
-
         $this->ensureNoRoomConflict($data, $interview);
         $interview->update($data);
+        if ($interview->wasChanged(['application_id', 'starts_at', 'ends_at', 'venue', 'status'])) {
+            $interview->load('application.user');
+            if ($interview->application?->user?->role === 'student') {
+                $interview->application->user->notify(
+                    StudentPortalNotification::interviewScheduled($interview->application, $interview)
+                );
+            }
+        }
 
         return redirect()->route('admin.interviews.index')->with('success', 'Interview slot updated.');
     }
 
     public function destroy(Interview $interview): RedirectResponse
     {
-        if ($interview->bookings()->exists() || $interview->application_id !== null) {
-            throw ValidationException::withMessages([
-                'interview' => 'This interview has an applicant assigned. Change its status instead of deleting it.',
-            ]);
-        }
-
+        $interview->bookings()->delete();
+        $interview->evaluations()->delete();
         $interview->delete();
 
         return redirect()->route('admin.interviews.index')->with('success', 'Interview slot deleted.');
@@ -342,7 +343,7 @@ class InterviewController extends Controller
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
             'venue' => ['required', 'string', 'max:150'],
-            'capacity' => ['required', 'integer', 'between:1,50'],
+            'capacity' => ['nullable', 'integer', 'min:1'],
             'status' => ['required', 'in:'.implode(',', Interview::STATUSES)],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);
@@ -375,6 +376,15 @@ class InterviewController extends Controller
                 ->merge($interview->bookings->pluck('application'))
                 ->filter()
                 ->unique('id');
+
+            if ($applications->isEmpty()) {
+                return [[
+                    'interview' => $interview,
+                    'application' => null,
+                    'evaluation' => null,
+                    'booking' => null,
+                ]];
+            }
 
             return $applications->map(function (Application $application) use ($interview): array {
                 $booking = $interview->bookings->firstWhere('application_id', $application->id);

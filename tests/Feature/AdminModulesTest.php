@@ -226,19 +226,24 @@ class AdminModulesTest extends TestCase
             'starts_at' => '2027-03-10T09:00',
             'ends_at' => '2027-03-10T08:30',
             'venue' => 'Panel Room A',
-            'capacity' => 2,
             'status' => 'scheduled',
         ];
 
         $this->post(route('admin.interviews.store'), $interviewData)
             ->assertSessionHasErrors('ends_at');
-        $this->get(route('admin.interviews.create'))->assertOk()->assertSee('Create interview slot');
+        $this->get(route('admin.interviews.create'))
+            ->assertOk()
+            ->assertSee('Create interview slot')
+            ->assertSee('Booking capacity')
+            ->assertSee('name="capacity"', false)
+            ->assertSee('name="notes"', false);
 
         $interviewData['ends_at'] = '2027-03-10T09:30';
         $this->post(route('admin.interviews.store'), $interviewData)
             ->assertRedirect(route('admin.interviews.index'));
 
         $interview = Interview::firstOrFail();
+        $this->assertSame(1, $interview->capacity);
         $this->get(route('admin.interviews.index', ['date' => '2027-03-10']))->assertOk()->assertSee('Panel Room A');
         $this->post(route('admin.interviews.store'), [
             ...$interviewData,
@@ -256,6 +261,30 @@ class AdminModulesTest extends TestCase
             'venue' => 'Panel Room B',
             'status' => 'completed',
         ]);
+    }
+
+    public function test_admin_can_assign_an_interview_and_notify_the_applicant(): void
+    {
+        Notification::fake();
+        $admin = $this->userWithRole('admin');
+        $this->actingAs($admin);
+        $application = $this->interviewApplication('Admin Scheduled Applicant');
+        $startsAt = now()->addDays(2)->setTime(9, 0);
+
+        $this->post(route('admin.interviews.store'), [
+            'application_id' => $application->id,
+            'starts_at' => $startsAt->format('Y-m-d\TH:i'),
+            'ends_at' => $startsAt->copy()->addMinutes(30)->format('Y-m-d\TH:i'),
+            'venue' => 'Panel Room A',
+            'status' => 'scheduled',
+        ])->assertRedirect(route('admin.interviews.index'));
+
+        $interview = Interview::where('application_id', $application->id)->firstOrFail();
+        $this->assertDatabaseHas('interviews', [
+            'id' => $interview->id,
+            'application_id' => $application->id,
+        ]);
+        Notification::assertSentTo($application->user, StudentPortalNotification::class);
     }
 
     public function test_interview_queue_shows_real_shared_slot_bookings_and_saves_evaluation_and_no_show(): void

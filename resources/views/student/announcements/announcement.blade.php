@@ -4,9 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Announcements | BrgyAid</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script>(function () { const savedTheme = localStorage.getItem('brgyaid-theme'); document.documentElement.dataset.theme = (savedTheme === null ? localStorage.getItem('brgyaid-superadmin-theme') : savedTheme) === 'dark' ? 'dark' : 'light'; })();</script>
-    @vite(['resources/css/theme.css', 'resources/js/theme.js'])
+    @vite(['resources/css/theme.css', 'resources/css/app.css', 'resources/js/theme.js'])
 </head>
 <body class="student-app">
     @include('student.partials.sidebar', ['activePage' => 'announcements'])
@@ -18,7 +17,7 @@
             <h1 class="text-2xl font-bold text-slate-900">Official announcements</h1>
             <p class="mt-1 text-sm text-slate-600">Updates and notices from the scholarship office.</p>
         </div>
-        <a href="{{ route('student.dashboard') }}" class="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">Student dashboard</a>
+        <a href="{{ route('student.dashboard') }}" class="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">User dashboard</a>
     </header>
     @forelse ($announcements as $announcement)
         <article class="rounded-xl border bg-white p-5 shadow-sm">

@@ -31,6 +31,18 @@ class SettingsWorkspaceTest extends TestCase
             $this->get(route($routeName))->assertOk();
         }
 
+        $this->get(route('admin.settings.cycle'))
+            ->assertSee('Application cycle and dates')
+            ->assertSee('Beneficiary applications open')
+            ->assertSee('Beneficiary application deadline')
+            ->assertDontSee('Planning-only funding splits')
+            ->assertDontSee('Safeguards not available as settings')
+            ->assertDontSee('Student applications open')
+            ->assertDontSee('Student submission deadline');
+        $this->get(route('admin.settings.config'))
+            ->assertSee('Active application year')
+            ->assertDontSee('Active academic year');
+
         $this->get(route('admin.settings.notif'))
             ->assertSee('Admin notification bell')
             ->assertDontSee('Email configuration')
@@ -85,7 +97,7 @@ class SettingsWorkspaceTest extends TestCase
             ->assertSee('value="2027-2028"', false);
     }
 
-    public function test_cycle_dates_gate_student_submission_and_planning_splits_do_not_change_the_ledger(): void
+    public function test_cycle_dates_gate_beneficiary_application_submission_without_changing_the_ledger(): void
     {
         $admin = $this->createAdmin();
         $student = User::factory()->create(['barangay_id' => $admin->barangay_id]);
@@ -102,19 +114,9 @@ class SettingsWorkspaceTest extends TestCase
                 'application_start_date' => today()->subDays(5)->toDateString(),
                 'student_submission_deadline' => today()->subDay()->toDateString(),
                 'verification_deadline' => today()->addDays(5)->toDateString(),
-                'planned_funding_total' => '600000',
-                'allocation_tertiary_percent' => '60',
-                'allocation_shs_percent' => '30',
-                'allocation_tvet_percent' => '10',
-                'allocation_reserve_percent' => '10',
             ])
             ->assertRedirect(route('admin.settings.cycle'));
 
-        $this->assertDatabaseHas('app_settings', [
-            'key' => 'allocation_reserve_percent',
-            'value' => '10',
-            'barangay_id' => $admin->barangay_id,
-        ]);
         $this->assertSame(0, BudgetTransaction::where('barangay_id', $admin->barangay_id)->count());
 
         $payload = $this->applicationPayload($admin->barangay_id, $scholarship->id);

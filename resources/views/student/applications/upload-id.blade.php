@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Valid ID | My Applications</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    @vite(['resources/css/theme.css', 'resources/js/theme.js'])
+    @vite(['resources/css/theme.css', 'resources/css/app.css', 'resources/js/theme.js'])
     <script>(function () { const savedTheme = localStorage.getItem('brgyaid-theme'); document.documentElement.dataset.theme = (savedTheme === null ? localStorage.getItem('brgyaid-superadmin-theme') : savedTheme) === 'dark' ? 'dark' : 'light'; })();</script>
 </head>
 <body class="student-app">
@@ -67,7 +66,7 @@
                             'bg-emerald-500 text-white' => $isApproved,
                             'border-2 border-slate-300 bg-slate-50 text-slate-500' => ! $isApproved,
                         ])>{{ $isApproved ? '✓' : '4' }}</span>
-                        <span @class(['text-sm', 'font-semibold text-emerald-700' => $isApproved, 'text-slate-500' => ! $isApproved])>Active scholar</span>
+                        <span @class(['text-sm', 'font-semibold text-emerald-700' => $isApproved, 'text-slate-500' => ! $isApproved])>Active beneficiary</span>
                     </li>
                 </ol>
                 <p class="mt-4 text-xs text-slate-500">Current application status: <span class="font-semibold text-slate-700">{{ $application->status }}</span></p>

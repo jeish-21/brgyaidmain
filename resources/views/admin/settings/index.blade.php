@@ -19,7 +19,7 @@
                 @csrf
                 @method('PUT')
                 <div class="max-w-xl">
-                    <label class="mb-1.5 block text-sm font-semibold text-slate-800" for="active_academic_year">Active academic year</label>
+                    <label class="mb-1.5 block text-sm font-semibold text-slate-800" for="active_academic_year">Active application year</label>
                     <input id="active_academic_year" name="active_academic_year" list="academic-years"
                         value="{{ old('active_academic_year', $activeAcademicYear) }}" pattern="\d{4}-\d{4}"
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
@@ -29,7 +29,7 @@
                             <option value="{{ $academicYear }}">
                         @endforeach
                     </datalist>
-                    <p id="academic-year-help" class="mt-1.5 text-xs text-slate-500">Used as the default for new applications. Existing academic-year values are not changed.</p>
+                    <p id="academic-year-help" class="mt-1.5 text-xs text-slate-500">Used as the default application year for new applications. Existing saved values are not changed.</p>
                 </div>
 
                 <div class="flex justify-end border-t border-slate-100 pt-4">

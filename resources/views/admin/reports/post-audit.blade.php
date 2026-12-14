@@ -49,7 +49,7 @@
     </div>
     <p class="muted">Report counts and totals are generated from saved application, budget, renewal, and audit records. Only recorded disbursements count as paid; committed releases are obligations, not confirmed payments.</p>
 
-    <h2>Approved scholar applications (up to 100 listed)</h2>
+    <h2>Approved beneficiary applications (up to 100 listed)</h2>
     @if ($approvedCount > $printApplications->count())
         <p class="muted">The report contains {{ number_format($approvedCount) }} approved applications; this printable listing is limited to the first 100.</p>
     @endif

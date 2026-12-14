@@ -6,84 +6,132 @@
 
 @section('content')
     @php($utilizationWidth = min(100, max(0, $utilization)))
-    <div class="space-y-6">
+    <div class="mx-auto max-w-7xl space-y-5">
         @if (session('success'))
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{{ session('success') }}</div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" role="status">{{ session('success') }}</div>
         @endif
         @if ($errors->any())
-            <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800" role="alert">
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
                 <p class="font-semibold">The budget request could not be completed.</p>
                 <ul class="mt-1 list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
             </div>
         @endif
 
-        <section class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-            <div>
-                <p class="text-sm font-semibold uppercase tracking-wide text-indigo-700">Financial administration</p>
-                <h2 class="mt-1 text-2xl font-bold text-slate-900">Budget workspace</h2>
-                <p class="mt-1 text-sm text-slate-600">Real allotments, approved-applicant releases, and auditable ledger entries for fiscal year {{ $fiscalYear }}.</p>
+        <section class="flex flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:flex-row lg:items-center">
+            <div class="flex min-w-0 items-start gap-4">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+                    <i class="fa-solid fa-wallet text-lg" aria-hidden="true"></i>
+                </span>
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-700">Financial administration · FY {{ $fiscalYear }}</p>
+                    <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">Budget workspace</h2>
+                    <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-600">Manage allotments, approved-applicant releases, and auditable ledger entries in one place.</p>
+                </div>
             </div>
-            <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="document.getElementById('ledger-export-dialog').showModal()" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Export ledger</button>
-                <button type="button" onclick="document.getElementById('post-audit-dialog').showModal()" class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-800 hover:bg-indigo-100">Post-audit report</button>
-                <a href="{{ route('admin.budget.allotment.create', ['fiscal_year' => $fiscalYear]) }}" class="rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white no-underline hover:bg-indigo-800">Record allotment</a>
-                <a href="{{ route('admin.budget.milestone.create', ['fiscal_year' => $fiscalYear]) }}" class="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white no-underline hover:bg-emerald-800">Release approved applicants</a>
-                <a href="{{ route('admin.budget.batch3.index', ['fiscal_year' => $fiscalYear]) }}" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 no-underline">Tertiary releases</a>
-                <a href="{{ route('admin.budget.skills.index', ['fiscal_year' => $fiscalYear]) }}" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 no-underline">Skills / TVET releases</a>
+            <div class="flex shrink-0 flex-wrap gap-2 lg:justify-end">
+                <a href="{{ route('admin.budget.allotment.create', ['fiscal_year' => $fiscalYear]) }}" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white no-underline shadow-sm transition hover:bg-indigo-700">
+                    <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                    Record allotment
+                </a>
+                <a href="{{ route('admin.budget.milestone.create', ['fiscal_year' => $fiscalYear]) }}" class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white no-underline shadow-sm transition hover:bg-emerald-800">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
+                    Commit releases
+                </a>
             </div>
         </section>
 
-        <form method="GET" action="{{ route('admin.budget.index') }}" class="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
-            <label class="text-xs font-semibold text-slate-600">Fiscal year
-                <select name="fiscal_year" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
-                    @foreach ($years as $year)
-                        <option value="{{ $year }}" @selected($fiscalYear === (int) $year)>{{ $year }}{{ (int) $year === (int) now()->year ? ' · current year' : ((int) $year > (int) now()->year ? ' · upcoming' : ' · completed') }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <label class="text-xs font-semibold text-slate-600">Program
-                <select name="program" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
-                    <option value="">All programs</option>
-                    @foreach ($programOptions as $option)
-                        <option value="{{ $option }}" @selected(($filters['program'] ?? '') === $option)>{{ $option }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <label class="text-xs font-semibold text-slate-600">Search ledger
-                <input type="search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Reference or beneficiary" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
-            </label>
-            <label class="text-xs font-semibold text-slate-600">From
-                <input type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
-            </label>
-            <label class="text-xs font-semibold text-slate-600">To
-                <input type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
-            </label>
-            <div class="flex items-end gap-2">
-                <button class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Apply</button>
-                <a href="{{ route('admin.budget.index') }}" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 no-underline">Clear</a>
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">More budget tools</p>
+            <nav aria-label="Budget tools" class="flex flex-wrap gap-2">
+                <button type="button" onclick="document.getElementById('ledger-export-dialog').showModal()" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">
+                    <i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i>Export ledger
+                </button>
+                <button type="button" onclick="document.getElementById('post-audit-dialog').showModal()" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">
+                    <i class="fa-solid fa-clipboard-check text-[10px]" aria-hidden="true"></i>Post-audit report
+                </button>
+                <a href="{{ route('admin.budget.batch3.index', ['fiscal_year' => $fiscalYear]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">
+                    <i class="fa-solid fa-graduation-cap text-[10px]" aria-hidden="true"></i>Tertiary releases
+                </a>
+                <a href="{{ route('admin.budget.skills.index', ['fiscal_year' => $fiscalYear]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">
+                    <i class="fa-solid fa-screwdriver-wrench text-[10px]" aria-hidden="true"></i>Skills / TVET
+                </a>
+            </nav>
+        </div>
+
+        <form method="GET" action="{{ route('admin.budget.index') }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <div class="mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-xs text-indigo-600" aria-hidden="true"></i>
+                <h3 class="text-sm font-bold text-slate-800">Filter budget ledger</h3>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+                <label class="text-xs font-semibold text-slate-600">Fiscal year
+                    <select name="fiscal_year" class="mt-1.5 w-full rounded-lg border-slate-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        @foreach ($years as $year)
+                            <option value="{{ $year }}" @selected($fiscalYear === (int) $year)>{{ $year }}{{ (int) $year === (int) now()->year ? ' · current year' : ((int) $year > (int) now()->year ? ' · upcoming' : ' · completed') }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="text-xs font-semibold text-slate-600">Program
+                    <select name="program" class="mt-1.5 w-full rounded-lg border-slate-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="">All programs</option>
+                        @foreach ($programOptions as $option)
+                            <option value="{{ $option }}" @selected(($filters['program'] ?? '') === $option)>{{ $option }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="text-xs font-semibold text-slate-600">Transaction status
+                    <select name="status" class="mt-1.5 w-full rounded-lg border-slate-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="">All statuses</option>
+                        <option value="committed" @selected(($filters['status'] ?? '') === 'committed')>Committed — payment pending</option>
+                        <option value="recorded" @selected(($filters['status'] ?? '') === 'recorded')>Recorded</option>
+                    </select>
+                </label>
+                <label class="text-xs font-semibold text-slate-600 sm:col-span-2 xl:col-span-1">Search ledger
+                    <input type="search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Reference or beneficiary" class="mt-1.5 w-full rounded-lg border-slate-300 text-sm placeholder:text-slate-400 focus:border-indigo-500 focus:ring-indigo-500">
+                </label>
+                <label class="text-xs font-semibold text-slate-600">From
+                    <input type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}" class="mt-1.5 w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                </label>
+                <label class="text-xs font-semibold text-slate-600">To
+                    <input type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}" class="mt-1.5 w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                </label>
+            </div>
+            <div class="mt-4 flex justify-end gap-2 border-t border-slate-100 pt-4">
+                <a href="{{ route('admin.budget.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 no-underline transition hover:bg-slate-50">Clear filters</a>
+                <button class="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800">
+                    <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>Apply filters
+                </button>
             </div>
         </form>
 
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Budget summary">
-            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-medium text-slate-500">Allocated amount</p>
-                <p class="mt-2 text-2xl font-bold text-slate-900">₱{{ number_format($allotted, 2) }}</p>
-                <p class="mt-1 text-xs text-slate-500">Recorded allotments for {{ $fiscalYear }}</p>
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div><p class="text-xs font-bold uppercase tracking-wide text-slate-500">Allocated amount</p><p class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">₱{{ number_format($allotted, 2) }}</p></div>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><i class="fa-solid fa-landmark" aria-hidden="true"></i></span>
+                </div>
+                <p class="mt-3 text-xs text-slate-500">Recorded allotments for {{ $fiscalYear }}</p>
             </article>
-            <article class="rounded-xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
-                <p class="text-sm font-medium text-amber-800">Committed for release</p>
-                <p class="mt-2 text-2xl font-bold text-amber-950">₱{{ number_format($committed, 2) }}</p>
-                <p class="mt-1 text-xs text-amber-800">Authorized releases awaiting payment confirmation</p>
+            <article class="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div><p class="text-xs font-bold uppercase tracking-wide text-amber-800">Committed for release</p><p class="mt-3 text-2xl font-extrabold tracking-tight text-amber-950">₱{{ number_format($committed, 2) }}</p></div>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-800"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></span>
+                </div>
+                <p class="mt-3 text-xs text-amber-800">Committed, but not yet paid. <a href="{{ route('admin.budget.index', ['fiscal_year' => $fiscalYear, 'program' => $filters['program'] ?? null, 'status' => 'committed']) }}" class="font-bold text-amber-900 underline">View committed releases</a></p>
             </article>
-            <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-medium text-slate-500">Funds disbursed</p>
-                <p class="mt-2 text-2xl font-bold text-slate-900">₱{{ number_format($disbursed, 2) }}</p>
-                <p class="mt-1 text-xs text-slate-500">Recorded disbursements, excluding future commitments</p>
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div><p class="text-xs font-bold uppercase tracking-wide text-slate-500">Funds disbursed</p><p class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">₱{{ number_format($disbursed, 2) }}</p></div>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-money-bill-transfer" aria-hidden="true"></i></span>
+                </div>
+                <p class="mt-3 text-xs text-slate-500">Recorded disbursements, excluding future commitments</p>
             </article>
-            <article class="rounded-xl border {{ $availableBalance < 0 ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50' }} p-5 shadow-sm">
-                <p class="text-sm font-medium {{ $availableBalance < 0 ? 'text-rose-800' : 'text-emerald-800' }}">Available to commit</p>
-                <p class="mt-2 text-2xl font-bold {{ $availableBalance < 0 ? 'text-rose-950' : 'text-emerald-950' }}">₱{{ number_format($availableBalance, 2) }}</p>
-                <p class="mt-1 text-xs {{ $availableBalance < 0 ? 'text-rose-800' : 'text-emerald-800' }}">Ledger balance after any active program caps</p>
+            <article class="rounded-2xl border {{ $availableBalance < 0 ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50' }} p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div><p class="text-xs font-bold uppercase tracking-wide {{ $availableBalance < 0 ? 'text-rose-800' : 'text-emerald-800' }}">Available to commit</p><p class="mt-3 text-2xl font-extrabold tracking-tight {{ $availableBalance < 0 ? 'text-rose-950' : 'text-emerald-950' }}">₱{{ number_format($availableBalance, 2) }}</p></div>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl {{ $availableBalance < 0 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800' }}"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span>
+                </div>
+                <p class="mt-3 text-xs {{ $availableBalance < 0 ? 'text-rose-800' : 'text-emerald-800' }}">Uncommitted ledger balance after active program caps; this is not aid already paid.</p>
             </article>
         </section>
 
@@ -173,7 +221,7 @@
             </section>
         </div>
 
-        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <section id="budget-ledger" class="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5">
                 <div>
                     <h3 class="font-bold text-slate-900">Budget ledger</h3>
@@ -192,7 +240,7 @@
                             <td class="px-4 py-3"><a href="{{ route('admin.budget.show', $transaction) }}" class="font-semibold text-indigo-700 no-underline">{{ $transaction->reference }}</a><span class="mt-1 block text-xs text-slate-500">{{ $transaction->transaction_date->format('M d, Y') }} · FY {{ $transaction->fiscal_year }}</span></td>
                             <td class="px-4 py-3"><span class="font-semibold text-slate-800">{{ $transaction->program }}</span><span class="mt-1 block text-xs capitalize text-slate-500">{{ $transaction->type }}</span></td>
                             <td class="max-w-sm px-4 py-3"><span class="block truncate text-slate-800">{{ $transaction->beneficiary ?: $transaction->application?->full_name ?: '—' }}</span><span class="mt-1 block truncate text-xs text-slate-500">{{ $transaction->description }}</span></td>
-                            <td class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $transaction->status === 'committed' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">{{ $transaction->status === 'committed' ? 'Committed' : 'Recorded' }}</span>@if ($transaction->audit_flagged_at)<span class="ml-1 rounded-full bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-800">Re-audit</span>@endif</td>
+                            <td class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $transaction->status === 'committed' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">{{ $transaction->status === 'committed' ? 'Committed — not paid' : ($transaction->type === 'disbursement' ? 'Disbursed' : 'Recorded') }}</span>@if ($transaction->audit_flagged_at)<span class="ml-1 rounded-full bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-800">Re-audit</span>@endif</td>
                             <td class="whitespace-nowrap px-4 py-3 text-right font-bold text-slate-900">₱{{ number_format((float) $transaction->amount, 2) }}</td>
                             <td class="whitespace-nowrap px-4 py-3 text-right"><a href="{{ route('admin.budget.show', $transaction) }}" class="font-semibold text-indigo-700 no-underline">Details</a><a href="{{ route('admin.budget.edit', $transaction) }}" class="ml-3 font-semibold text-slate-600 no-underline">Edit</a></td>
                         </tr>

@@ -15,7 +15,7 @@
     </button>
 </div>
 
-<aside id="student-sidebar" class="student-sidebar" aria-label="Student navigation">
+<aside id="student-sidebar" class="student-sidebar" aria-label="User navigation">
     <div>
         <a class="student-brand student-sidebar-brand" href="{{ route('student.dashboard') }}">
             <span class="student-brand-icon" aria-hidden="true">
@@ -32,16 +32,13 @@
             @if (auth()->user()->barangay?->address)
                 <small class="block normal-case font-normal">{{ auth()->user()->barangay->address }}</small>
             @endif
-            @if (auth()->user()->barangay?->contact_email || auth()->user()->barangay?->contact_number)
-                <small class="block normal-case font-normal">
-                    {{ auth()->user()->barangay?->contact_email }}
-                    @if (auth()->user()->barangay?->contact_email && auth()->user()->barangay?->contact_number) · @endif
-                    {{ auth()->user()->barangay?->contact_number }}
-                </small>
-            @endif
+            <small class="block normal-case font-normal">
+                {{ auth()->user()->email }}
+                @if (auth()->user()->barangay?->contact_number) · {{ auth()->user()->barangay->contact_number }} @endif
+            </small>
         </div>
 
-        <nav class="student-nav" aria-label="Student pages">
+        <nav class="student-nav" aria-label="User pages">
             <a href="{{ route('student.dashboard') }}" @class(['student-nav-link', 'is-active' => ($activePage ?? '') === 'dashboard'])>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H14v-6h-4v6H3.5a.5.5 0 0 1-.5-.5v-9.7Z" fill="currentColor"/></svg>
                 <span>Dashboard</span>

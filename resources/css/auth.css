@@ -146,7 +146,9 @@
 }
 
 .auth-page .signup-prompt {
-    font-size: 0.85rem;
+    color: #cbd5e0;
+    font-size: 0.9rem;
+    line-height: 1.5;
 }
 
 .auth-page .register-card {

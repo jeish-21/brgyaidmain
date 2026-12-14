@@ -55,6 +55,58 @@ class AdminApplicationManagementTest extends TestCase
             ->assertDontSee('Sabang Hidden Applicant');
     }
 
+    public function test_quick_date_filters_use_the_display_timezone_calendar(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-14 10:00:00', 'UTC'));
+
+        $sanJuan = Barangay::where('name', 'San Juan')->firstOrFail();
+        $admin = User::factory()->create(['barangay_id' => $sanJuan->id]);
+        $admin->forceFill(['role' => 'admin'])->save();
+        $student = User::factory()->create(['barangay_id' => $sanJuan->id]);
+        $todayApplication = $this->createApplicationRecord(
+            $student,
+            $sanJuan,
+            'Today Applicant',
+            'Tertiary Assistance',
+            'Pending Review',
+            \Illuminate\Support\Carbon::parse('2026-12-14 00:30:00', 'Asia/Manila')->setTimezone('UTC')
+        );
+        $yesterdayApplication = $this->createApplicationRecord(
+            $student,
+            $sanJuan,
+            'Yesterday Applicant',
+            'Tertiary Assistance',
+            'Pending Review',
+            \Illuminate\Support\Carbon::parse('2026-12-13 12:00:00', 'Asia/Manila')->setTimezone('UTC')
+        );
+
+        $this->actingAs($admin)
+            ->get(route('admin.applications.index', ['date_period' => 'today']))
+            ->assertOk()
+            ->assertSee($todayApplication->full_name)
+            ->assertDontSee($yesterdayApplication->full_name);
+
+        $this->get(route('admin.applications.index', ['date_period' => 'yesterday']))
+            ->assertOk()
+            ->assertSee($yesterdayApplication->full_name)
+            ->assertDontSee($todayApplication->full_name);
+
+        $this->get(route('admin.applications.index', ['date_period' => 'this_week']))
+            ->assertOk()
+            ->assertSee($todayApplication->full_name)
+            ->assertDontSee($yesterdayApplication->full_name);
+
+        $this->get(route('admin.applications.index', ['date_period' => 'this_month']))
+            ->assertOk()
+            ->assertSee($todayApplication->full_name)
+            ->assertSee($yesterdayApplication->full_name);
+
+        $this->get(route('admin.applications.index', ['date_period' => 'this_year']))
+            ->assertOk()
+            ->assertSee($todayApplication->full_name)
+            ->assertSee($yesterdayApplication->full_name);
+    }
+
     public function test_application_csv_export_uses_active_filters_and_neutralizes_spreadsheet_formulas(): void
     {
         $sanJuan = Barangay::where('name', 'San Juan')->firstOrFail();

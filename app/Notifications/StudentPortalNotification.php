@@ -49,8 +49,8 @@ class StudentPortalNotification extends Notification
             $actionLabel = 'Review application';
             $actionUrl = route('student.applications.show', $application, false);
         } elseif (in_array($status, ['Verified', 'Shortlisted'], true)) {
-            $message = $statusChange.' Your documents passed review. Choose an available interview slot next.';
-            $actionLabel = 'Schedule interview';
+            $message = $statusChange.' Your documents passed review. The admin team will schedule an interview if needed; check your portal for updates.';
+            $actionLabel = 'View interview schedule';
             $actionUrl = route('student.applications.editsched', [], false);
         } elseif ($status === 'Approved') {
             $message = $statusChange.' Check your portal for award and payment updates.';
@@ -97,15 +97,15 @@ class StudentPortalNotification extends Notification
         );
     }
 
-    public static function interviewBooked(Application $application, Interview $interview, bool $rescheduled = false): self
+    public static function interviewScheduled(Application $application, Interview $interview, bool $rescheduled = false): self
     {
-        $verb = $rescheduled ? 'rescheduled' : 'booked';
+        $verb = $rescheduled ? 'rescheduled' : 'scheduled';
         $message = 'Your interview for application #'.$application->id.' is '.$verb.' for '
             .$interview->starts_at->format('M j, Y \a\t g:i A').'. '
             .'Please note the date and venue'.($interview->venue ? ' ('.$interview->venue.')' : '').'.';
 
         return new self(
-            $rescheduled ? 'Interview rescheduled' : 'Interview booked',
+            $rescheduled ? 'Interview rescheduled' : 'Interview scheduled',
             $message,
             'Review interview schedule',
             route('student.applications.editsched', [], false),

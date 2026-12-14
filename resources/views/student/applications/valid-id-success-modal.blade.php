@@ -1,16 +1,30 @@
 @if (session('validIdSubmitted') && $application->valid_id_submitted_at)
     <style>
         .valid-id-success-dialog {
-            width: min(calc(100% - 2rem), 28rem);
+            position: fixed;
+            inset: 0;
+            width: min(calc(100vw - 2rem), 28rem);
+            height: fit-content;
+            max-height: calc(100dvh - 2rem);
             max-width: none;
             border: 0;
+            margin: auto;
             padding: 0;
+            overflow: auto;
             background: transparent;
+            color: inherit;
         }
 
         .valid-id-success-dialog::backdrop {
             background: rgb(15 20 34 / 58%);
             backdrop-filter: blur(4px);
+        }
+
+        @media (max-width: 639px) {
+            .valid-id-success-dialog {
+                width: calc(100vw - 1.5rem);
+                max-height: calc(100dvh - 1.5rem);
+            }
         }
     </style>
 

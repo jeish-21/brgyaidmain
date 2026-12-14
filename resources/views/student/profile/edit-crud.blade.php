@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Student Profile</title>
+    <title>My Profile</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <script>(function () { const savedTheme = localStorage.getItem('brgyaid-theme'); document.documentElement.dataset.theme = (savedTheme === null ? localStorage.getItem('brgyaid-superadmin-theme') : savedTheme) === 'dark' ? 'dark' : 'light'; })();</script>
     @vite(['resources/css/theme.css', 'resources/js/theme.js'])
@@ -16,7 +16,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h1 class="h3 mb-1">My Profile</h1>
-                <p class="text-muted mb-0">Update your student contact and education details.</p>
+                <p class="text-muted mb-0">Update your contact and education details.</p>
             </div>
             <a class="btn btn-outline-secondary" href="{{ route('student.dashboard') }}">Dashboard</a>
         </div>

@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="flex flex-wrap items-center justify-between gap-4">
-        <p class="mb-0 text-sm text-slate-600">Draft and publish notices for students.</p>
+        <p class="mb-0 text-sm text-slate-600">Draft and publish notices for users.</p>
         <a href="{{ route('admin.announcements.create') }}" class="rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white no-underline">New announcement</a>
     </div>
     @if (session('success'))

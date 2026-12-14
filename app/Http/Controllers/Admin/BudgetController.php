@@ -31,6 +31,7 @@ class BudgetController extends Controller
             'fiscal_year' => ['nullable', 'integer', 'between:2000,2100'],
             'program' => ['nullable', 'string', 'max:100'],
             'search' => ['nullable', 'string', 'max:150'],
+            'status' => ['nullable', Rule::in(['committed', 'recorded'])],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
         ]);
@@ -50,6 +51,7 @@ class BudgetController extends Controller
                         ->orWhere('description', 'like', $pattern);
                 });
             })
+            ->when($filters['status'] ?? null, fn ($builder, string $status) => $builder->where('status', $status))
             ->when($filters['date_from'] ?? null, fn ($builder, string $date) => $builder->whereDate('transaction_date', '>=', $date))
             ->when($filters['date_to'] ?? null, fn ($builder, string $date) => $builder->whereDate('transaction_date', '<=', $date));
 
@@ -417,7 +419,7 @@ class BudgetController extends Controller
                 AuditLog::record(
                     'disbursement_recorded',
                     'budget',
-                    'Budget transaction '.$transaction->reference.' authorized and reserved for approved application #'.$application->id.'.'
+                    'Budget transaction '.$transaction->reference.' committed for approved application #'.$application->id.'; payment has not been confirmed.'
                 );
             }
 
@@ -427,7 +429,7 @@ class BudgetController extends Controller
         return redirect()->route('admin.budget.index', [
             'fiscal_year' => $data['fiscal_year'],
             'program' => $data['program'],
-        ])->with('success', $releasedCount.' applicant release(s) authorized and reserved. Confirm completed payment from each transaction page.');
+        ])->with('success', $releasedCount.' applicant release(s) committed and funds reserved. After actual payment, open each committed ledger entry and click “Mark as disbursed.”');
     }
 
     public function export(Request $request)
@@ -1085,7 +1087,7 @@ class BudgetController extends Controller
                     'budget',
                     $type === 'allotment'
                         ? 'Budget transaction '.$transaction->reference.' recorded.'
-                        : 'Budget transaction '.$transaction->reference.' authorized and reserved; payment has not been confirmed.'
+                        : 'Budget transaction '.$transaction->reference.' committed for release; payment has not been confirmed.'
                 );
             });
         } catch (Throwable $exception) {
@@ -1104,7 +1106,7 @@ class BudgetController extends Controller
             'success',
             $type === 'allotment'
                 ? 'Budget allotment recorded.'
-                : 'Disbursement authorized and reserved. Confirm completed payment from its transaction page.'
+                : 'One-off release committed and reserved. After actual payment, open its transaction and click “Mark as disbursed.”'
         );
     }
 

@@ -32,12 +32,12 @@ class AuditLogTest extends TestCase
             ->assertOk()
             ->assertSee('Historical Admin')
             ->assertSee('Nov 21, 2026 10:33:14')
-            ->assertSee('Application status changed.')
+            ->assertSee('updated')
             ->assertDontSee('System / deleted user');
 
         $this->get(route('admin.audit.index', ['search' => 'Historical Admin']))
             ->assertOk()
-            ->assertSee('Application status changed.');
+            ->assertSee('updated');
 
         $this->assertDatabaseHas('audit_logs', [
             'actor_id' => null,
@@ -63,7 +63,7 @@ class AuditLogTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.audit.index'))
             ->assertOk()
-            ->assertSee('User signed in.')
+            ->assertSee('login')
             ->assertDontSee('User account example created.');
 
         $this->actingAs($superadmin)
@@ -134,14 +134,61 @@ class AuditLogTest extends TestCase
 
         $this->get(route('admin.audit.index', ['severity' => 'warning']))
             ->assertOk()
-            ->assertSee('Removed outdated application.')
-            ->assertDontSee('Updated spending cap.');
+            ->assertSee('deleted')
+            ->assertDontSee('updated');
 
         $response = $this->get(route('admin.audit.export', ['severity' => 'warning']))
             ->assertOk()
             ->assertHeader('content-type', 'text/csv; charset=UTF-8');
         $this->assertStringContainsString('Removed outdated application.', $response->streamedContent());
         $this->assertStringNotContainsString('Updated spending cap.', $response->streamedContent());
+    }
+
+    public function test_admin_audit_hides_release_completion_without_removing_it_from_the_hash_chain(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill([
+            'role' => 'admin',
+            'barangay_id' => Barangay::where('name', 'San Juan')->value('id'),
+        ])->save();
+        $this->actingAs($admin);
+
+        AuditLog::record('release_completed', 'budget', 'Release confirmation details.');
+        $releaseEvent = AuditLog::latest('id')->firstOrFail();
+        AuditLog::record('updated', 'budget', 'BudgetTransaction #3 updated.');
+        $legacyUpdate = AuditLog::latest('id')->firstOrFail();
+        AuditLog::record('updated', 'budget', 'Budget settings updated.');
+
+        $this->get(route('admin.audit.index'))
+            ->assertOk()
+            ->assertSee('updated')
+            ->assertSee('1 matching events')
+            ->assertDontSee('Release confirmation details.')
+            ->assertDontSee('BudgetTransaction #3 updated.')
+            ->assertDontSee('SHA-256 chain verified')
+            ->assertDontSee('Total events')
+            ->assertDontSee('Active operators')
+            ->assertDontSee('Event details')
+            ->assertDontSee('BudgetTransaction #');
+
+        $export = $this->get(route('admin.audit.export'))->assertOk();
+        $this->assertStringContainsString('Budget settings updated.', $export->streamedContent());
+        $this->assertStringNotContainsString('Release confirmation details.', $export->streamedContent());
+        $this->assertStringNotContainsString('BudgetTransaction #3 updated.', $export->streamedContent());
+        $this->assertDatabaseHas('audit_logs', [
+            'id' => $releaseEvent->id,
+            'action' => 'release_completed',
+            'description' => 'Release confirmation details.',
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'id' => $legacyUpdate->id,
+            'action' => 'updated',
+            'description' => 'BudgetTransaction #3 updated.',
+        ]);
+
+        $integrity = AuditLog::verifyChainForBarangay((int) $admin->barangay_id);
+        $this->assertTrue($integrity['integrity_ok']);
+        $this->assertSame(3, $integrity['total']);
     }
 
     public function test_hash_migration_backfills_existing_audit_events(): void

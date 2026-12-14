@@ -346,11 +346,11 @@
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Grant Amount</label>
-                                <input type="text" value="₱5,000 per scholar" disabled class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-700 font-medium">
+                                <input type="text" value="₱5,000 per beneficiary" disabled class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-700 font-medium">
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Maximum Capacity</label>
-                                <input type="text" value="120 scholars" disabled class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-700 font-medium">
+                                <input type="text" value="120 beneficiaries" disabled class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-700 font-medium">
                             </div>
                         </div>
 
@@ -376,7 +376,7 @@
 
                         <div class="pt-2 flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-100">
                             <span class="text-xs font-semibold text-slate-500">Available capacity</span>
-                            <span class="text-lg font-extrabold text-indigo-600">24 scholars</span>
+                            <span class="text-lg font-extrabold text-indigo-600">24 beneficiaries</span>
                         </div>
                     </div>
 

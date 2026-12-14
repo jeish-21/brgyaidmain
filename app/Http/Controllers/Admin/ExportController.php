@@ -19,7 +19,7 @@ use Throwable;
 class ExportController extends Controller
 {
     private const EXPORT_SECTIONS = [
-        'scholars' => 'Scholar masterlist',
+        'beneficiaries' => 'Beneficiary masterlist',
         'disbursements' => 'Confirmed disbursements',
         'gwa' => 'Academic GWA records',
         'renewals' => 'Renewal tracking',
@@ -185,7 +185,7 @@ class ExportController extends Controller
             fputcsv($output, []);
             fputcsv($output, [self::EXPORT_SECTIONS[$section]]);
             match ($section) {
-                'scholars' => $this->writeScholarRows($output, $filters),
+                'beneficiaries' => $this->writeBeneficiaryRows($output, $filters),
                 'disbursements' => $this->writeDisbursementRows($output, $filters),
                 'gwa' => $this->writeGwaRows($output, $filters),
                 'renewals' => $this->writeRenewalRows($output, $filters),
@@ -203,7 +203,7 @@ class ExportController extends Controller
         return $contents;
     }
 
-    private function writeScholarRows($output, array $filters): void
+    private function writeBeneficiaryRows($output, array $filters): void
     {
         fputcsv($output, ['Application ID', 'Applicant', 'Academic year', 'Year level', 'Scholarship type', 'School', 'Course', 'GWA', 'GWA scale', 'Status']);
         foreach ($this->reports->applicationsQuery($filters)->orderBy('id')->cursor() as $application) {

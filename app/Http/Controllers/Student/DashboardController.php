@@ -44,25 +44,6 @@ class DashboardController extends Controller
                         : null);
         $interviewCompleted = $assignedInterview?->status === 'completed'
             || $bookingInterview?->status === 'completed';
-        $programAssignedUpcomingInterview = $assignedInterview
-            && $assignedInterview->status === 'scheduled'
-            && $assignedInterview->starts_at->isFuture();
-        $canScheduleInterview = (bool) ($latestApplication
-            && in_array($latestApplication->status, ['Verified', 'Shortlisted'], true)
-            && ! $programAssignedUpcomingInterview);
-        $slots = $canScheduleInterview
-            ? Interview::query()
-                ->withCount('bookings')
-                ->where('barangay_id', $student->barangay_id)
-                ->whereNull('application_id')
-                ->where('status', 'scheduled')
-                ->where('starts_at', '>=', now())
-                ->orderBy('starts_at')
-                ->get()
-                ->filter(fn (Interview $interview): bool => $interview->capacity > $interview->bookings_count
-                    && $interview->id !== $interviewBooking?->interview_id)
-                ->values()
-            : collect();
         $attachments = collect($latestApplication?->documents ?? [])
             ->values()
             ->map(function (string $path, int $index): array {
@@ -99,7 +80,7 @@ class DashboardController extends Controller
                         ? $activeInterview->starts_at->format('M d, Y · g:i A')
                         : ($interviewCompleted
                             ? 'Completed'
-                            : ($canScheduleInterview ? 'Eligible to schedule' : 'Pending')),
+                                : ($interviewRelevant ? 'Awaiting admin scheduling' : 'Pending')),
                     'state' => $interviewStageComplete
                         ? 'complete'
                         : ($interviewRelevant ? 'current' : 'pending'),
@@ -113,19 +94,14 @@ class DashboardController extends Controller
                 ],
             ];
         }
-        $booking = $interviewBooking;
-
         return view('student.dashboard', compact(
             'latestApplication',
             'applicationsCount',
             'activeScholarshipsCount',
             'attachments',
             'activeInterview',
-            'booking',
-            'canScheduleInterview',
             'interviewCompleted',
             'progress',
-            'slots',
         ));
     }
 }

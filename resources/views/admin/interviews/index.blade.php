@@ -139,14 +139,23 @@
                                 $booking = $appointment['booking'];
                                 $isSelected = $selectedAppointment
                                     && $selectedAppointment['interview']->id === $interview->id
-                                    && $selectedAppointment['application']->id === $application->id;
+                                    && ($application === null
+                                        ? ($selectedAppointment['application'] ?? null) === null
+                                        : ($selectedAppointment['application']->id ?? null) === $application->id);
                             @endphp
                             <tr class="{{ $isSelected ? 'bg-indigo-50/70' : 'hover:bg-slate-50' }}">
                                 <td class="px-4 py-3">
-                                    <a href="{{ route('admin.interviews.index', array_merge($filters, ['date' => $date->toDateString(), 'interview_id' => $interview->id, 'application_id' => $application->id])) }}" class="block text-slate-900 no-underline">
+                                    <a href="{{ route('admin.interviews.index', array_merge($filters, ['date' => $date->toDateString(), 'interview_id' => $interview->id] + ($application ? ['application_id' => $application->id] : []))) }}" class="block text-slate-900 no-underline">
                                         <span class="font-semibold">{{ $interview->starts_at->format('g:i A') }} – {{ $interview->ends_at->format('g:i A') }}</span>
-                                        <span class="mt-1 block font-medium text-indigo-700">{{ $application->full_name }}</span>
-                                        <span class="block text-xs text-slate-500">Application #{{ $application->id }} · {{ $application->course }}</span>
+                                        @if ($application)
+                                            <span class="mt-1 block font-medium text-indigo-700">{{ $application->full_name }}</span>
+                                            <span class="block text-xs text-slate-500">Application #{{ $application->id }} · {{ $application->course }}</span>
+                                            <a href="{{ route('admin.interviews.edit', $interview) }}" class="mt-2 inline-block text-xs font-semibold text-indigo-700 no-underline">Edit slot</a>
+                                        @else
+                                            <span class="mt-1 block font-medium text-slate-500">Available slot</span>
+                                            <span class="block text-xs text-slate-500">No applicant assigned · capacity {{ $interview->capacity }}</span>
+                                            <a href="{{ route('admin.interviews.edit', $interview) }}" class="mt-2 inline-block text-xs font-semibold text-indigo-700 no-underline">Edit slot</a>
+                                        @endif
                                     </a>
                                 </td>
                                 <td class="px-4 py-3 text-slate-700">{{ $interview->venue }}</td>

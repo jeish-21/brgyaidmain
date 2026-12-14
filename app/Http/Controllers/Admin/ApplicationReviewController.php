@@ -275,26 +275,43 @@ class ApplicationReviewController extends Controller
                 });
             });
 
+        $displayTimezone = config('app.display_timezone') ?: config('app.timezone', 'UTC');
+        $localNow = now($displayTimezone);
+        $periodStart = null;
+        $periodEnd = null;
+
         if ($filters['submitted_date'] ?? null) {
-            $query->whereDate('created_at', $filters['submitted_date']);
+            $periodStart = \Illuminate\Support\Carbon::createFromFormat('!Y-m-d', $filters['submitted_date'], $displayTimezone);
+            $periodEnd = $periodStart->copy()->addDay();
         } else {
             switch ($filters['date_period'] ?? 'all') {
                 case 'today':
-                    $query->whereDate('created_at', today());
+                    $periodStart = $localNow->copy()->startOfDay();
+                    $periodEnd = $periodStart->copy()->addDay();
                     break;
                 case 'yesterday':
-                    $query->whereDate('created_at', today()->subDay());
+                    $periodStart = $localNow->copy()->subDay()->startOfDay();
+                    $periodEnd = $periodStart->copy()->addDay();
                     break;
                 case 'this_week':
-                    $query->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
+                    $periodStart = $localNow->copy()->startOfWeek();
+                    $periodEnd = $periodStart->copy()->addWeek();
                     break;
                 case 'this_month':
-                    $query->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()]);
+                    $periodStart = $localNow->copy()->startOfMonth();
+                    $periodEnd = $periodStart->copy()->addMonth();
                     break;
                 case 'this_year':
-                    $query->whereYear('created_at', now()->year);
+                    $periodStart = $localNow->copy()->startOfYear();
+                    $periodEnd = $periodStart->copy()->addYear();
                     break;
             }
+        }
+
+        if ($periodStart && $periodEnd) {
+            $storageTimezone = config('app.timezone', 'UTC');
+            $query->where('created_at', '>=', $periodStart->copy()->setTimezone($storageTimezone))
+                ->where('created_at', '<', $periodEnd->copy()->setTimezone($storageTimezone));
         }
 
         return $query->latest();

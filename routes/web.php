@@ -121,7 +121,7 @@ Route::prefix('superadmin')->name('superadmin.')->middleware(['auth', 'role:supe
 | Student Routes
 |--------------------------------------------------------------------------
 */
-Route::prefix('student')->name('student.')->middleware(['auth', 'role:student'])->group(function () {
+Route::prefix('user')->name('student.')->middleware(['auth', 'role:student'])->group(function () {
     Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/notifications', [StudentNotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read-all', [StudentNotificationController::class, 'markAllRead'])
@@ -137,7 +137,6 @@ Route::prefix('student')->name('student.')->middleware(['auth', 'role:student'])
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::get('/applications/editsched', [InterviewScheduleController::class, 'index'])->name('applications.editsched');
-    Route::post('/interviews/book', [InterviewScheduleController::class, 'store'])->name('interviews.book');
 
     // Applications Routes
     Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
@@ -258,7 +257,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
         ->whereNumber('renewal')->name('reports.renewals.document');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/total-disbursed', [ReportController::class, 'totalDisbursed'])->name('reports.total');
-    Route::get('/reports/active-scholars', [ReportController::class, 'activeScholars'])->name('reports.active');
+    Route::get('/reports/active-beneficiaries', [ReportController::class, 'activeBeneficiaries'])->name('reports.active');
     Route::get('/reports/average-gwa', [ReportController::class, 'gwaAnalysis'])->name('reports.gwa');
     Route::get('/reports/renewal-renew', [ReportController::class, 'renewalAnalysis'])->name('reports.renew');
 

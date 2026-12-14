@@ -9,7 +9,7 @@
     <div class="page-heading d-flex flex-wrap justify-content-between align-items-start gap-3">
         <div>
             <h1>Account management</h1>
-            <p class="mb-0 text-secondary">Review pending student registrations and manage account access. Students cannot sign in until approved here. Changes are audited.</p>
+            <p class="mb-0 text-secondary">Review pending user registrations and manage account access. Users cannot sign in until approved here. Changes are audited.</p>
         </div>
         <a href="{{ route('superadmin.users.create') }}" class="btn btn-primary" style="background: #4834d4; border-color: #4834d4;">
             <i class="bi bi-person-plus me-1"></i> Create Admin
@@ -38,7 +38,7 @@
         </div>
         <div class="col-md-3">
             <article class="stat-card">
-                <p class="stat-label mb-0">Pending student approvals</p>
+                <p class="stat-label mb-0">Pending user approvals</p>
                 <a class="stat-value mb-0 d-inline-block text-decoration-none" href="{{ route('superadmin.user.user', ['status' => 'pending']) }}">
                     {{ number_format($pendingStudentApprovals) }}
                 </a>
@@ -58,7 +58,7 @@
         <select name="role" class="form-select" aria-label="Filter by role" style="width: auto; min-width: 150px;">
             <option value="">All roles</option>
             @foreach (['student', 'admin', 'superadmin'] as $role)
-                <option value="{{ $role }}" @selected(request('role') === $role)>{{ ucfirst($role) }}</option>
+                <option value="{{ $role }}" @selected(request('role') === $role)>{{ $role === 'student' ? 'User' : ucfirst($role) }}</option>
             @endforeach
         </select>
         <select name="status" class="form-select" aria-label="Filter by status" style="width: auto; min-width: 150px;">
@@ -96,7 +96,7 @@
                                     @method('PATCH')
                                     <select name="role" class="form-select form-select-sm" aria-label="Role for {{ $account->name }}" style="width: auto;" @disabled($account->is(auth()->user()) || $pendingApproval)>
                                         @foreach (['student', 'admin', 'superadmin'] as $role)
-                                            <option value="{{ $role }}" @selected($account->role === $role)>{{ ucfirst($role) }}</option>
+                                            <option value="{{ $role }}" @selected($account->role === $role)>{{ $role === 'student' ? 'User' : ucfirst($role) }}</option>
                                         @endforeach
                                     </select>
                                     <select name="barangay_id" class="form-select form-select-sm" aria-label="Barangay for {{ $account->name }}" style="width: auto;" @disabled($account->is(auth()->user()) || $pendingApproval)>

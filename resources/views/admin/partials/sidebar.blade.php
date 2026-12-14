@@ -27,85 +27,82 @@
             @if (auth()->user()->barangay?->address)
                 <span class="text-[10px] text-slate-400 block">{{ auth()->user()->barangay->address }}</span>
             @endif
-            @if (auth()->user()->barangay?->contact_email || auth()->user()->barangay?->contact_number)
                 <span class="text-[10px] text-slate-400 block">
-                    {{ auth()->user()->barangay?->contact_email }}
-                    @if (auth()->user()->barangay?->contact_email && auth()->user()->barangay?->contact_number) · @endif
-                    {{ auth()->user()->barangay?->contact_number }}
+                    {{ auth()->user()->email }}
+                    @if (auth()->user()->barangay?->contact_number) · {{ auth()->user()->barangay->contact_number }} @endif
                 </span>
-            @endif
         </div>
 
         <nav class="space-y-1.5 pt-2" aria-label="Admin navigation">
             <a href="{{ route('admin.dashboard') }}" @class([
-                'flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all',
+                'flex min-w-0 items-center gap-2.5 px-2.5 py-3 rounded-xl font-medium text-sm transition-all',
                 'text-white bg-brand-active border border-slate-700/50 shadow-sm' => $activePage === 'dashboard',
                 'text-slate-400 hover:text-white hover:bg-slate-800/50' => $activePage !== 'dashboard',
             ])>
-                <i class="fa-solid fa-house w-5" aria-hidden="true"></i><span>Dashboard</span>
+                <i class="fa-solid fa-house w-5 shrink-0" aria-hidden="true"></i><span>Dashboard</span>
             </a>
             <a href="{{ route('admin.applications.index') }}" @class([
-                'flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all',
+                'flex min-w-0 items-center gap-2.5 px-2.5 py-3 rounded-xl font-medium text-sm transition-all',
                 'text-white bg-brand-active border border-slate-700/50 shadow-sm' => $activePage === 'applications',
                 'text-slate-400 hover:text-white hover:bg-slate-800/50' => $activePage !== 'applications',
             ])>
-                <i class="fa-regular fa-file-lines w-5" aria-hidden="true"></i><span>Applications</span>
+                <i class="fa-regular fa-file-lines w-5 shrink-0" aria-hidden="true"></i><span>Applications</span>
             </a>
             <a href="{{ route('admin.scholarships.index') }}" @class([
-                'flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all',
+                'flex min-w-0 items-center gap-2.5 px-2.5 py-3 rounded-xl font-medium text-sm transition-all',
                 'text-white bg-brand-active border border-slate-700/50 shadow-sm' => $activePage === 'scholarships',
                 'text-slate-400 hover:text-white hover:bg-slate-800/50' => $activePage !== 'scholarships',
             ])>
-                <i class="fa-solid fa-graduation-cap w-5" aria-hidden="true"></i><span>Scholarships</span>
+                <i class="fa-solid fa-graduation-cap w-5 shrink-0" aria-hidden="true"></i><span>Scholarships</span>
             </a>
             <a href="{{ route('admin.document-verification.certi') }}" @class([
-                'flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all',
+                'flex min-w-0 items-center gap-2.5 px-2.5 py-3 rounded-xl font-medium text-sm transition-all',
                 'text-white bg-brand-active border border-slate-700/50 shadow-sm' => $activePage === 'verification',
                 'text-slate-400 hover:text-white hover:bg-slate-800/50' => $activePage !== 'verification',
             ])>
-                <i class="fa-regular fa-folder-open w-5" aria-hidden="true"></i><span>Doc Verification</span>
+                <i class="fa-regular fa-folder-open w-5 shrink-0" aria-hidden="true"></i><span>Doc Verification</span>
             </a>
             <a href="{{ route('admin.interviews.index') }}" @class([
-                'flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all',
+                'flex min-w-0 items-center gap-2.5 px-2.5 py-3 rounded-xl font-medium text-sm transition-all',
                 'text-white bg-brand-active border border-slate-700/50 shadow-sm' => $activePage === 'interviews',
                 'text-slate-400 hover:text-white hover:bg-slate-800/50' => $activePage !== 'interviews',
             ])>
-                <i class="fa-regular fa-calendar-days w-5" aria-hidden="true"></i><span>Interviews</span>
+                <i class="fa-regular fa-calendar-days w-5 shrink-0" aria-hidden="true"></i><span>Interviews</span>
             </a>
             <a href="{{ route('admin.budget.index') }}" @class([
-                'flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all',
+                'flex min-w-0 items-center gap-2.5 px-2.5 py-3 rounded-xl font-medium text-sm transition-all',
                 'text-white bg-brand-active border border-slate-700/50 shadow-sm' => $activePage === 'budget',
                 'text-slate-400 hover:text-white hover:bg-slate-800/50' => $activePage !== 'budget',
             ])>
-                <i class="fa-solid fa-wallet w-5" aria-hidden="true"></i><span>Budget</span>
+                <i class="fa-solid fa-wallet w-5 shrink-0" aria-hidden="true"></i><span>Budget</span>
             </a>
             <a href="{{ route('admin.audit.index') }}" @class([
-                'flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all',
+                'flex min-w-0 items-center gap-2.5 px-2.5 py-3 rounded-xl font-medium text-sm transition-all',
                 'text-white bg-brand-active border border-slate-700/50 shadow-sm' => $activePage === 'audit',
                 'text-slate-400 hover:text-white hover:bg-slate-800/50' => $activePage !== 'audit',
             ])>
-                <i class="fa-solid fa-shield-halved w-5" aria-hidden="true"></i><span>Audit Logs</span>
+                <i class="fa-solid fa-shield-halved w-5 shrink-0" aria-hidden="true"></i><span>Audit Logs</span>
             </a>
             <a href="{{ route('admin.reports.index') }}" @class([
-                'flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all',
+                'flex min-w-0 items-center gap-2.5 px-2.5 py-3 rounded-xl font-medium text-sm transition-all',
                 'text-white bg-brand-active border border-slate-700/50 shadow-sm' => $activePage === 'reports',
                 'text-slate-400 hover:text-white hover:bg-slate-800/50' => $activePage !== 'reports',
             ])>
-                <i class="fa-solid fa-chart-pie w-5" aria-hidden="true"></i><span>Reports</span>
+                <i class="fa-solid fa-chart-pie w-5 shrink-0" aria-hidden="true"></i><span>Reports</span>
             </a>
             <a href="{{ route('admin.announcements.index') }}" @class([
-                'flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all',
+                'flex min-w-0 items-center gap-2.5 px-2.5 py-3 rounded-xl font-medium text-sm transition-all',
                 'text-white bg-brand-active border border-slate-700/50 shadow-sm' => $activePage === 'announcements',
                 'text-slate-400 hover:text-white hover:bg-slate-800/50' => $activePage !== 'announcements',
             ])>
-                <i class="fa-regular fa-bell w-5" aria-hidden="true"></i><span>Announcements</span>
+                <i class="fa-regular fa-bell w-5 shrink-0" aria-hidden="true"></i><span class="min-w-0 truncate">Announcements</span>
             </a>
             <a href="{{ route('admin.settings.config') }}" @class([
-                'flex items-center space-x-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all',
+                'flex min-w-0 items-center gap-2.5 px-2.5 py-3 rounded-xl font-medium text-sm transition-all',
                 'text-white bg-brand-active border border-slate-700/50 shadow-sm' => $activePage === 'settings',
                 'text-slate-400 hover:text-white hover:bg-slate-800/50' => $activePage !== 'settings',
             ])>
-                <i class="fa-solid fa-gear w-5" aria-hidden="true"></i><span>Settings</span>
+                <i class="fa-solid fa-gear w-5 shrink-0" aria-hidden="true"></i><span>Settings</span>
             </a>
         </nav>
     </div>

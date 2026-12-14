@@ -1,6 +1,6 @@
 <link rel="stylesheet" href="{{ asset('css/student-notifications.css') }}">
 <header class="student-topbar">
-    <div class="student-topbar-title">Student Portal</div>
+    <div class="student-topbar-title">User Portal</div>
     <div class="student-topbar-actions">
         <details class="student-notifications">
             <summary class="student-notification-trigger" aria-label="Notifications, {{ $unreadStudentNotificationCount }} unread">

@@ -1,13 +1,13 @@
 @extends('superadmin.layouts.app')
 
-@section('title', 'Barangay management')
+@section('title', 'Barangay Management')
 @section('breadcrumb', 'Superadmin / Barangay Management')
 
-@php($activeSidebar = 'settings')
+@php($activeSidebar = 'barangays')
 
 @section('content')
     <div class="page-heading">
-        <h1>Barangay management</h1>
+        <h1>Barangay Management</h1>
         <p class="mb-0 text-secondary">Create barangays and maintain the official contact details shown in each portal.</p>
     </div>
 
@@ -83,7 +83,7 @@
     </div>
 
     <p class="small text-secondary mt-3 mb-0">
-        Admins and students must be assigned to a barangay. Admin-created records are saved under that barangay.
+        Admins and users must be assigned to a barangay. Admin-created records are saved under that barangay.
         Super Admin can access records across all barangays.
     </p>
 @endsection

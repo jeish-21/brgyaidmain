@@ -354,7 +354,7 @@
                 </li>
                 <li><a href="{{ route('superadmin.user.user') }}" class="nav-link-custom {{ ($activeSidebar ?? '') === 'users' ? 'active' : '' }}"><i class="bi bi-people"></i> User Management</a></li>
                 <li><a href="{{ route('superadmin.systemaudit.system') }}" class="nav-link-custom {{ ($activeSidebar ?? '') === 'audit' ? 'active' : '' }}"><i class="bi bi-shield-check"></i> System Audit Logs</a></li>
-                <li><a href="{{ route('superadmin.settings.sys-set') }}" class="nav-link-custom {{ ($activeSidebar ?? '') === 'settings' ? 'active' : '' }}"><i class="bi bi-gear"></i> System Settings</a></li>
+                <li><a href="{{ route('superadmin.settings.sys-set') }}" class="nav-link-custom {{ ($activeSidebar ?? '') === 'barangays' ? 'active' : '' }}"><i class="bi bi-building"></i> Barangay Management</a></li>
             </ul>
         </div>
         <div class="sidebar-footer">

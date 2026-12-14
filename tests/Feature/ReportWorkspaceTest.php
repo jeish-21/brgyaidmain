@@ -57,11 +57,13 @@ class ReportWorkspaceTest extends TestCase
 
         $this->get(route('admin.reports.masterlist', ['academic_year' => '2026-2027']))
             ->assertOk()
+            ->assertSee('Approved Beneficiary Application Masterlist')
             ->assertSee('Current Year Scholar')
             ->assertSee('2nd Year')
             ->assertDontSee('Unassigned Legacy Scholar');
         $this->get(route('admin.reports.active', ['academic_year' => '2026-2027']))
             ->assertOk()
+            ->assertSee('Approved beneficiary applications')
             ->assertSee('Current Year Scholar');
         $this->get(route('admin.reports.gwa', ['academic_year' => '2026-2027']))
             ->assertOk()
@@ -89,7 +91,7 @@ class ReportWorkspaceTest extends TestCase
 
         $response = $this->post(route('admin.reports.export'), [
             'academic_year' => '2026-2027',
-            'sections' => ['scholars'],
+            'sections' => ['beneficiaries'],
         ])->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
         $this->assertStringContainsString('Exported Scholar', $response->streamedContent());
 

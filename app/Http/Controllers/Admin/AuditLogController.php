@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -32,49 +30,20 @@ class AuditLogController extends Controller
             'module' => ['nullable', 'string', 'max:80'],
             'search' => ['nullable', 'string', 'max:255'],
             'severity' => ['nullable', Rule::in(['success', 'warning', 'critical'])],
-            'event' => ['nullable', 'integer'],
         ]);
         $baseQuery = AuditLog::whereIn('module', self::ADMIN_MODULES);
-        $actionCounts = (clone $baseQuery)
-            ->select('action', DB::raw('COUNT(*) as total'))
-            ->groupBy('action')
-            ->get();
-        $severityCounts = ['success' => 0, 'warning' => 0, 'critical' => 0];
-        foreach ($actionCounts as $actionCount) {
-            $severity = AuditLog::severityForAction($actionCount->action);
-            $severityCounts[$severity] += (int) $actionCount->total;
-        }
         $integrity = AuditLog::verifyChainForBarangay((int) $request->user()->barangay_id);
         $logs = $this->filteredAdminQuery($filters)
             ->with('actor')
             ->orderByDesc('id')
             ->paginate(8)
-            ->appends(Arr::except($filters, ['event']));
-        $selectedEvent = isset($filters['event'])
-            ? $this->filteredAdminQuery($filters)->with('actor')->whereKey($filters['event'])->firstOrFail()
-            : $logs->first();
-        $selectedEventIntegrity = null;
-        if ($selectedEvent) {
-            $selectedEventIntegrity = $integrity['integrity_ok']
-                || ($integrity['first_invalid_id'] !== null && $selectedEvent->id < $integrity['first_invalid_id'])
-                    ? 'verified'
-                    : ($selectedEvent->id === $integrity['first_invalid_id'] ? 'failed' : 'unverified');
-        }
+            ->appends($filters);
 
         return view('admin.audit.index', [
             'logs' => $logs,
             'modules' => (clone $baseQuery)->distinct()->orderBy('module')->pluck('module'),
             'filters' => $filters,
-            'totalEvents' => (clone $baseQuery)->count(),
-            'severityCounts' => $severityCounts,
-            'activeOperators' => (clone $baseQuery)
-                ->where('created_at', '>=', now()->subDays(30))
-                ->whereNotNull('actor_id')
-                ->distinct()
-                ->count('actor_id'),
             'integrity' => $integrity,
-            'selectedEvent' => $selectedEvent,
-            'selectedEventIntegrity' => $selectedEventIntegrity,
             'displayTimezone' => config('app.display_timezone') ?: 'Asia/Manila',
         ]);
     }
@@ -167,6 +136,12 @@ class AuditLogController extends Controller
     {
         return AuditLog::query()
             ->whereIn('module', self::ADMIN_MODULES)
+            ->where('action', '!=', 'release_completed')
+            ->where(function (Builder $query): void {
+                $query->where('module', '!=', 'budget')
+                    ->orWhere('action', '!=', 'updated')
+                    ->orWhere('description', 'not like', 'BudgetTransaction #% updated.');
+            })
             ->when($filters['module'] ?? null, fn (Builder $query, string $module) => $query->where('module', $module))
             ->when($filters['search'] ?? null, function (Builder $query, string $search): void {
                 $pattern = '%'.$search.'%';

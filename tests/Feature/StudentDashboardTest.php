@@ -7,9 +7,7 @@ use App\Models\Barangay;
 use App\Models\Interview;
 use App\Models\Scholarship;
 use App\Models\User;
-use App\Notifications\StudentPortalNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -175,16 +173,15 @@ class StudentDashboardTest extends TestCase
             ->assertSee('Under Review')
             ->assertSee('Application #'.$application->id)
             ->assertSee('Interview calendar is not available yet')
-            ->assertSee('Verified or Shortlisted')
+            ->assertSee('The admin team will decide whether an interview is needed')
             ->assertSee('Document 1')
             ->assertSee(route('student.applications.documents.download', [$application, 0]))
             ->assertDontSee('Private Other Student')
             ->assertDontSee('3 of 4 Verified');
     }
 
-    public function test_dashboard_shows_interview_actions_and_real_booking_details(): void
+    public function test_dashboard_shows_admin_controlled_interview_schedule_without_booking_actions(): void
     {
-        Notification::fake();
         $student = User::factory()->create();
         $scholarship = $this->createScholarship();
         $application = Application::create([
@@ -207,56 +204,37 @@ class StudentDashboardTest extends TestCase
             ->get(route('student.dashboard'))
             ->assertOk()
             ->assertSee('Interview scheduling')
+            ->assertSee('The admin team will schedule an interview if needed.')
             ->assertSee(route('student.applications.editsched'));
 
         $startsAt = now()->addDays(3)->setTime(10, 30);
         $interview = Interview::create([
             'barangay_id' => $student->barangay_id,
+            'application_id' => $application->id,
             'starts_at' => $startsAt,
             'ends_at' => $startsAt->copy()->addHour(),
             'venue' => 'Barangay Hall Interview Room',
             'capacity' => 2,
             'status' => 'scheduled',
         ]);
-        $nextSlotStartsAt = now()->addDays(4)->setTime(14, 0);
-        $nextSlot = Interview::create([
-            'barangay_id' => $student->barangay_id,
-            'starts_at' => $nextSlotStartsAt,
-            'ends_at' => $nextSlotStartsAt->copy()->addHour(),
-            'venue' => 'Community Center',
-            'capacity' => 2,
-            'status' => 'scheduled',
-        ]);
 
         $this->get(route('student.dashboard'))
             ->assertOk()
-            ->assertSee('Select date & time')
-            ->assertSee('data-calendar-next', false)
-            ->assertSee('data-interview-option', false)
-            ->assertSee('data-date-key="'.$startsAt->format('Y-m-d').'"', false)
-            ->assertSee('Barangay Hall Interview Room')
-            ->assertSee('Confirm booking');
-
-        $this->post(route('student.interviews.book'), [
-            'interview_id' => $interview->id,
-            'return_to' => 'dashboard',
-        ])->assertRedirect(route('student.dashboard'))
-            ->assertSessionHas('interviewBookingSuccess', true);
-
-        $this->get(route('student.dashboard'))
-            ->assertOk()
-            ->assertSee('Interview Scheduled!')
-            ->assertSee('An update has been added to your BrgyAid notification bell.')
             ->assertSee('Interview scheduled')
             ->assertSee('Barangay Hall Interview Room')
-            ->assertSee('Reschedule interview');
-        Notification::assertSentTo($student, StudentPortalNotification::class);
+            ->assertSee('View interview schedule')
+            ->assertDontSee('Schedule interview')
+            ->assertDontSee('Reschedule interview')
+            ->assertDontSee('Confirm booking');
 
         $this->get(route('student.dashboard'))
             ->assertOk()
-            ->assertSee('Confirm reschedule')
-            ->assertSee('Community Center')
-            ->assertDontSee('data-interview-id="'.$interview->id.'"', false);
+            ->assertSee('Barangay Hall Interview Room');
+        $this->get(route('student.applications.editsched'))
+            ->assertOk()
+            ->assertSee('Interview scheduled by the admin team')
+            ->assertSee($startsAt->format('M d, Y'));
+        $this->post('/user/interviews/book', ['interview_id' => $interview->id])->assertNotFound();
     }
 
     private function createScholarship(): Scholarship

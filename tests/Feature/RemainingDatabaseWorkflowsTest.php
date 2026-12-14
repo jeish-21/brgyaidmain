@@ -38,6 +38,11 @@ class RemainingDatabaseWorkflowsTest extends TestCase
     {
         Storage::fake('local');
 
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Request Admin access')
+            ->assertSee(route('staff.request.create'));
+
         $this->get(route('staff.request.create'))
             ->assertOk()
             ->assertSee('Request staff access');
@@ -158,7 +163,7 @@ class RemainingDatabaseWorkflowsTest extends TestCase
         $this->actingAs($superadmin)
             ->get(route('superadmin.settings.sys-set'))
             ->assertOk()
-            ->assertSee('Barangay management')
+            ->assertSee('Barangay Management')
             ->assertSee('San Juan')
             ->assertSee('Sabang');
 
@@ -222,58 +227,25 @@ class RemainingDatabaseWorkflowsTest extends TestCase
             ->assertDontSee('Private Applicant');
     }
 
-    public function test_students_can_book_and_reschedule_available_interviews_without_exceeding_capacity(): void
+    public function test_applicants_can_only_view_interviews_and_cannot_book_or_reschedule_them(): void
     {
         $scholarship = $this->createScholarship();
-        $firstStudent = User::factory()->create();
-        $secondStudent = User::factory()->create();
-        $firstApplication = $this->makeApplicationRecord($firstStudent, $scholarship, 'Shortlisted');
-        $this->makeApplicationRecord($secondStudent, $scholarship, 'Verified');
+        $student = User::factory()->create();
+        $application = $this->makeApplicationRecord($student, $scholarship, 'Shortlisted');
         $slot = $this->createInterviewSlot(1);
-        $nextSlot = $this->createInterviewSlot(1, '2027-03-11 09:00:00');
 
-        $this->actingAs($firstStudent)
+        $this->actingAs($student)
             ->get(route('student.applications.editsched'))
             ->assertOk()
-            ->assertSee('Available interview times')
-            ->assertSee('Confirm your interview')
-            ->assertSee('Confirm booking')
-            ->assertSee('data-interview-id="'.$slot->id.'"', false);
+            ->assertSee('Interview assignments are managed by the admin team.')
+            ->assertSee('No interview has been scheduled yet.')
+            ->assertDontSee('Available interview times')
+            ->assertDontSee('Choose this time');
 
-        $this->post(route('student.interviews.book'), ['interview_id' => $slot->id])
-            ->assertRedirect(route('student.applications.editsched'))
-            ->assertSessionHas('interviewBookingSuccess', true)
-            ->assertSessionHas('interviewBookingAction', 'booked');
-        $this->assertDatabaseHas('interview_bookings', [
-            'application_id' => $firstApplication->id,
-            'interview_id' => $slot->id,
-        ]);
-        $this->get(route('student.applications.editsched'))
-            ->assertOk()
-            ->assertSee('Interview Scheduled!')
-            ->assertSee('Interview details')
-            ->assertSee('An update has been added to your BrgyAid notification bell.')
-            ->assertSee('Confirm your reschedule')
-            ->assertSee('Current booking')
-            ->assertSee('Confirm reschedule');
-
-        $this->actingAs($secondStudent)
-            ->post(route('student.interviews.book'), ['interview_id' => $slot->id])
-            ->assertSessionHasErrors('interview_id');
-
-        $this->actingAs($firstStudent)
-            ->post(route('student.interviews.book'), ['interview_id' => $nextSlot->id])
-            ->assertRedirect(route('student.applications.editsched'))
-            ->assertSessionHas('interviewBookingAction', 'rescheduled');
-        $this->get(route('student.applications.editsched'))
-            ->assertOk()
-            ->assertSee('Interview Rescheduled!')
-            ->assertSee($nextSlot->starts_at->format('l, F j, Y'));
-
-        $this->assertSame(1, InterviewBooking::where('application_id', $firstApplication->id)->count());
-        $this->assertDatabaseHas('interview_bookings', [
-            'application_id' => $firstApplication->id,
-            'interview_id' => $nextSlot->id,
+        $this->post('/user/interviews/book', ['interview_id' => $slot->id])
+            ->assertNotFound();
+        $this->assertDatabaseMissing('interview_bookings', [
+            'application_id' => $application->id,
         ]);
     }
 

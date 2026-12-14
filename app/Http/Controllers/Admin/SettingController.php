@@ -86,40 +86,13 @@ class SettingController extends Controller
             'application_start_date',
             'student_submission_deadline',
             'verification_deadline',
-            'planned_funding_total',
-            'allocation_tertiary_percent',
-            'allocation_shs_percent',
-            'allocation_tvet_percent',
-            'allocation_reserve_percent',
         ]);
         $activeAcademicYear = AppSetting::getValue(
             'active_academic_year',
             $this->currentAcademicYear(),
             $barangayId
         );
-        $plannedFunding = is_numeric($settings['planned_funding_total'])
-            ? (float) $settings['planned_funding_total']
-            : null;
-        $allocationTotal = 0.0;
-        $plannedAmounts = [];
-        foreach ([
-            'allocation_tertiary_percent',
-            'allocation_shs_percent',
-            'allocation_tvet_percent',
-            'allocation_reserve_percent',
-        ] as $key) {
-            $percent = is_numeric($settings[$key]) ? (float) $settings[$key] : 0.0;
-            $allocationTotal += $percent;
-            $plannedAmounts[$key] = $plannedFunding === null ? null : $plannedFunding * $percent / 100;
-        }
-
-        return view('admin.settings.cycle', compact(
-            'settings',
-            'activeAcademicYear',
-            'plannedFunding',
-            'allocationTotal',
-            'plannedAmounts'
-        ));
+        return view('admin.settings.cycle', compact('settings', 'activeAcademicYear'));
     }
 
     public function reviewRules(Request $request): View
@@ -220,11 +193,6 @@ class SettingController extends Controller
             'application_start_date' => ['nullable', 'date_format:Y-m-d'],
             'student_submission_deadline' => ['nullable', 'date_format:Y-m-d'],
             'verification_deadline' => ['nullable', 'date_format:Y-m-d'],
-            'planned_funding_total' => ['nullable', 'numeric', 'min:0', 'max:999999999.99'],
-            'allocation_tertiary_percent' => ['nullable', 'numeric', 'between:0,100'],
-            'allocation_shs_percent' => ['nullable', 'numeric', 'between:0,100'],
-            'allocation_tvet_percent' => ['nullable', 'numeric', 'between:0,100'],
-            'allocation_reserve_percent' => ['nullable', 'numeric', 'between:0,100'],
         ]);
         if ($validated['application_start_date']
             && $validated['student_submission_deadline']
@@ -240,9 +208,9 @@ class SettingController extends Controller
                 'verification_deadline' => 'The verification target must be on or after the submission deadline.',
             ]);
         }
-        $this->saveSettings($request, $validated, 'cycle and budget planning defaults');
+        $this->saveSettings($request, $validated, 'cycle settings');
 
-        return redirect()->route('admin.settings.cycle')->with('success', 'Cycle and planning defaults saved.');
+        return redirect()->route('admin.settings.cycle')->with('success', 'Cycle settings saved.');
     }
 
     private function saveReviewRules(Request $request): RedirectResponse

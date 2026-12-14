@@ -58,7 +58,7 @@
                     </form>
 
                     <p class="text-center mt-4 mb-0">
-                        <a href="{{ route('register') }}">Create a student account</a>
+                        <a href="{{ route('register') }}">Create a user account</a>
                         <span class="text-secondary mx-1">·</span>
                         <a href="{{ route('login') }}">Sign in</a>
                     </p>

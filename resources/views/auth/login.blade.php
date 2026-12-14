@@ -70,8 +70,11 @@
                     </form>
 
                     <div class="text-center mt-4 auth-links">
-                        <p class="mb-2 text-muted signup-prompt" id="signup-container">
+                        <p class="mb-2 signup-prompt" id="student-signup-container">
                             Don't have an account? <a href="{{ route('register') }}" class="signup-link">Sign Up</a>
+                        </p>
+                        <p class="mb-2 signup-prompt" id="admin-request-container" style="display: none;">
+                            Need an Admin account? <a href="{{ route('staff.request.create') }}" class="signup-link">Request Admin access</a>
                         </p>
                         <div><a href="{{ route('password.request') }}">Forgot Password</a></div>
                     </div>
@@ -91,7 +94,8 @@
         const formTitle = document.getElementById('form-title');
         const submitBtn = document.getElementById('submit-btn');
         const roleInput = document.getElementById('role-input');
-        const signupContainer = document.getElementById('signup-container');
+        const studentSignupContainer = document.getElementById('student-signup-container');
+        const adminRequestContainer = document.getElementById('admin-request-container');
 
         // Set the active value in hidden role input
         roleInput.value = role;
@@ -105,17 +109,20 @@
             btnUser.classList.add('active');
             formTitle.textContent = 'USER LOGIN';
             submitBtn.textContent = 'SIGN IN AS USER';
-            signupContainer.style.display = 'block';
+            studentSignupContainer.style.display = 'block';
+            adminRequestContainer.style.display = 'none';
         } else if (role === 'admin') {
             btnAdmin.classList.add('active');
             formTitle.textContent = 'ADMIN LOGIN';
             submitBtn.textContent = 'SIGN IN AS ADMIN';
-            signupContainer.style.display = 'none';
+            studentSignupContainer.style.display = 'none';
+            adminRequestContainer.style.display = 'block';
         } else if (role === 'superadmin') {
             btnSuperAdmin.classList.add('active');
             formTitle.textContent = 'SUPER ADMIN LOGIN';
             submitBtn.textContent = 'SIGN IN AS SUPER ADMIN';
-            signupContainer.style.display = 'none';
+            studentSignupContainer.style.display = 'none';
+            adminRequestContainer.style.display = 'none';
         }
     }
     </script>

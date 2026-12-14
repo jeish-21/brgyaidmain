@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Approved Scholar Masterlist</title>
+    <title>Approved Beneficiary Masterlist</title>
     <style>
         body { color: #172033; font: 12px Arial, sans-serif; margin: 28px; }
         h1 { font-size: 20px; margin: 0 0 5px; }
@@ -17,7 +17,7 @@
 </head>
 <body>
     <div class="actions"><button type="button" onclick="window.print()">Print this masterlist</button></div>
-    <h1>Approved Scholar Application Masterlist</h1>
+    <h1>Approved Beneficiary Application Masterlist</h1>
     <p class="meta">
         Barangay: {{ auth()->user()->barangay?->name ?? 'Assigned barangay' }} ·
         Generated: {{ $generatedAt->format('M d, Y H:i') }} ·

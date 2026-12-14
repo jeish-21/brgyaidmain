@@ -186,7 +186,7 @@
                                 </td>
                                 <td class="whitespace-nowrap px-3 py-3 font-medium text-slate-600">#{{ $application->id }}</td>
                                 <td class="px-3 py-3 text-slate-600">{{ $application->scholarship_type }}</td>
-                                <td class="whitespace-nowrap px-3 py-3 text-slate-600">{{ $application->created_at?->format('M d, Y') ?? '—' }}</td>
+                                <td class="whitespace-nowrap px-3 py-3 text-slate-600">{{ $application->created_at?->copy()->setTimezone(config('app.display_timezone') ?: config('app.timezone', 'UTC'))->format('M d, Y') ?? '—' }}</td>
                                 <td class="whitespace-nowrap px-3 py-3 font-semibold text-slate-700">{{ $application->gwa ?: '—' }}</td>
                                 <td class="px-3 py-3">
                                     <p class="font-medium text-slate-700">{{ count($application->documents ?? []) }} supporting</p>

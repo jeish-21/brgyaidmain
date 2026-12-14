@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard | BrgyAid</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>User Dashboard | BrgyAid</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>(function () { const savedTheme = localStorage.getItem('brgyaid-theme'); document.documentElement.dataset.theme = (savedTheme === null ? localStorage.getItem('brgyaid-superadmin-theme') : savedTheme) === 'dark' ? 'dark' : 'light'; })();</script>
-    @vite(['resources/css/theme.css', 'resources/js/theme.js'])
+    @vite(['resources/css/theme.css', 'resources/css/app.css', 'resources/js/theme.js'])
     <style>
         @media print {
             body.student-app { display: block; background: #fff; color: #111827; }
@@ -27,7 +26,7 @@
             <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                     <p class="text-sm font-semibold text-slate-500">User <span class="px-1 text-slate-300">/</span> Dashboard</p>
-                    <h1 class="mt-1 text-2xl font-bold text-slate-900">Your scholarship application</h1>
+                    <h1 class="mt-1 text-2xl font-bold text-slate-900">Your application</h1>
                     <p class="mt-1 text-sm text-slate-600">Track your latest application and take the next available step.</p>
                 </div>
                 @if ($latestApplication)
@@ -195,7 +194,7 @@
                         <div class="mt-4 rounded-xl border p-4
                             @if ($latestApplication->status === 'Incomplete Docs') border-amber-200 bg-amber-50
                             @elseif ($activeInterview) border-indigo-200 bg-indigo-50
-                            @elseif ($canScheduleInterview) border-amber-200 bg-amber-50
+                            @elseif (in_array($latestApplication->status, ['Verified', 'Shortlisted'], true)) border-amber-200 bg-amber-50
                             @elseif ($latestApplication->status === 'Approved') border-emerald-200 bg-emerald-50
                             @elseif ($latestApplication->status === 'Rejected') border-rose-200 bg-rose-50
                             @else border-slate-200 bg-slate-50 @endif">
@@ -212,24 +211,17 @@
                                     {{ $activeInterview->starts_at->format('l, M d, Y') }} at {{ $activeInterview->starts_at->format('g:i A') }}
                                 </p>
                                 <p class="mt-1 text-sm text-indigo-800">{{ $activeInterview->venue }}</p>
-                                @if ($canScheduleInterview)
-                                    <button type="button" data-interview-dialog-open
-                                        class="student-dashboard-action mt-4 inline-flex w-full items-center justify-center rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">
-                                        Reschedule interview
-                                    </button>
-                                @else
-                                    <a href="{{ route('student.applications.editsched') }}"
-                                        class="student-dashboard-action mt-4 inline-flex w-full items-center justify-center rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">
-                                        View interview schedule
-                                    </a>
-                                @endif
-                            @elseif ($canScheduleInterview)
-                                <p class="font-bold text-amber-900">Interview scheduling</p>
-                                <p class="mt-2 text-sm leading-6 text-amber-900">Your application is eligible to schedule an interview. Open the schedule to check current slots.</p>
-                                <button type="button" data-interview-dialog-open
+                                <a href="{{ route('student.applications.editsched') }}"
                                     class="student-dashboard-action mt-4 inline-flex w-full items-center justify-center rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">
-                                    Schedule interview
-                                </button>
+                                    View interview schedule
+                                </a>
+                            @elseif (in_array($latestApplication->status, ['Verified', 'Shortlisted'], true))
+                                <p class="font-bold text-amber-900">Interview scheduling</p>
+                                <p class="mt-2 text-sm leading-6 text-amber-900">The admin team will schedule an interview if needed. Check here for updates.</p>
+                                <a href="{{ route('student.applications.editsched') }}"
+                                    class="student-dashboard-action mt-4 inline-flex w-full items-center justify-center rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">
+                                    View interview schedule
+                                </a>
                             @elseif ($latestApplication->status === 'Approved')
                                 <p class="font-bold text-emerald-900">Application approved</p>
                                 <p class="mt-2 text-sm leading-6 text-emerald-900">Your application has been approved. Open the application details for the latest recorded information.</p>
@@ -247,7 +239,7 @@
                             @elseif (in_array($latestApplication->status, ['Document Review', 'Pending Review', 'Under Review'], true))
                                 <p class="font-bold text-slate-900">Interview calendar is not available yet</p>
                                 <p class="mt-2 text-sm leading-6 text-slate-600">
-                                    Your application is {{ strtolower($latestApplication->status) }}. Interview scheduling unlocks after the status changes to Verified or Shortlisted.
+                                    Your application is {{ strtolower($latestApplication->status) }}. The admin team will decide whether an interview is needed after reviewing your application.
                                 </p>
                                 <a href="{{ route('student.applications.show', $latestApplication) }}"
                                     class="student-dashboard-action mt-4 inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
@@ -265,17 +257,7 @@
                         @endif
                     </section>
                 </div>
-                @if ($canScheduleInterview)
-                    @include('student.partials.interview-confirmation-modal', [
-                        'application' => $latestApplication,
-                        'booking' => $booking,
-                        'slots' => $slots,
-                        'allowSlotSelection' => true,
-                        'returnTo' => 'dashboard',
-                    ])
-                @endif
             @endif
-            @include('student.partials.interview-booking-success-modal', ['booking' => $booking])
         </main>
     </div>
 </body>

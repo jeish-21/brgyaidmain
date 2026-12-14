@@ -75,6 +75,8 @@ class ApplicationValidIdTest extends TestCase
         $this->get(route('student.applications.valid-id.edit', $application))
             ->assertOk()
             ->assertSee('ID Submitted Successfully')
+            ->assertSee('Active beneficiary')
+            ->assertDontSee('Active scholar')
             ->assertSee('View Application Status')
             ->assertSee('submitted for verification');
         $this->get(route('student.applications.status'))

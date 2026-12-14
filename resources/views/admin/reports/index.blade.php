@@ -236,7 +236,7 @@
         <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
                 <div>
-                    <h2 class="font-semibold text-slate-900">Approved scholar application masterlist</h2>
+                    <h2 class="font-semibold text-slate-900">Approved beneficiary application masterlist</h2>
                     <p class="mt-1 text-xs text-slate-500">Year level is optional and may be absent on older records.</p>
                 </div>
                 <a href="{{ route('admin.reports.active', array_filter($filters)) }}" class="text-sm font-semibold text-indigo-700 hover:text-indigo-900">Open masterlist →</a>
@@ -336,7 +336,7 @@
                 <legend class="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Included data sections</legend>
                 @foreach ([
                     'disbursements' => 'Confirmed disbursement ledger',
-                    'scholars' => 'Scholar application masterlist',
+                    'beneficiaries' => 'Beneficiary application masterlist',
                     'gwa' => 'Recorded GWA values',
                     'renewals' => 'Explicit renewal tracking records',
                     'audit' => 'Barangay-scoped cryptographic audit trail',

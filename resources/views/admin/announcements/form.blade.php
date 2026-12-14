@@ -34,7 +34,7 @@
         </div>
         <label class="flex items-center gap-3 text-sm font-semibold">
             <input type="checkbox" name="is_published" value="1" @checked(old('is_published', $announcement->is_published)) class="rounded border-slate-300 text-indigo-700">
-            Publish now (visible to students)
+            Publish now (visible to users)
         </label>
         @error('is_published') <p class="text-sm text-rose-700">{{ $message }}</p> @enderror
         <div class="flex justify-end gap-3">

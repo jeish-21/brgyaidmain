@@ -23,9 +23,9 @@ class ReportController extends Controller
         return $this->detail($request, 'total-disbursed', 'Confirmed disbursements');
     }
 
-    public function activeScholars(Request $request): View
+    public function activeBeneficiaries(Request $request): View
     {
-        return $this->detail($request, 'active-scholars', 'Approved scholar applications');
+        return $this->detail($request, 'active-beneficiaries', 'Approved beneficiary applications');
     }
 
     public function gwaAnalysis(Request $request): View

@@ -91,7 +91,7 @@
             <input class="form-control" id="academic_year" name="academic_year"
                 value="{{ old('academic_year', $application->academic_year ?? $activeAcademicYear) }}"
                 placeholder="2026-2027" pattern="\d{4}-\d{4}" required>
-            <div class="form-text">Enter the academic year for this scholarship application.</div>
+            <div class="form-text">Enter the academic year for this application.</div>
         </div>
         <div class="col-md-6">
             <label class="form-label" for="year_level">Year level (optional)</label>
