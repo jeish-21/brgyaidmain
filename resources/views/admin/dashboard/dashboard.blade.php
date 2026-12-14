@@ -35,7 +35,7 @@
                 <p class="mt-1.5 text-[11px] text-slate-500">Verified, shortlisted, or approved</p>
             </a>
 
-            <a href="{{ route('admin.dashboard.allocated') }}" class="group rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:col-span-2 xl:col-span-2">
+            <a href="{{ route('admin.dashboard.allocated') }}" class="group rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:col-span-2 xl:col-span-1">
                 <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Allocated budget</p>
                 <span class="mt-1 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-700">₱{{ number_format($balance, 0) }} left</span>
                 <p class="mt-3 text-sm font-extrabold leading-tight text-slate-900">₱{{ number_format($disbursed, 0) }} / ₱{{ number_format($allotted, 0) }}</p>
@@ -276,4 +276,5 @@
         </div>
 </div>
 @endsection
+
 
