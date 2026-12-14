@@ -151,7 +151,7 @@
             </div>
 
             <!-- Top Metric Cards Grid (4 columns) -->
-            <div class="grid grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- Card 1 -->
                 <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">TOTAL ALLOCATED</p>
@@ -179,10 +179,10 @@
             </div>
 
             <!-- Main Content Grid (Left: Fund Utilization & Ledger, Right: Fund Controls & Forecast) -->
-            <div class="grid grid-cols-12 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
                 <!-- Left Column (Span 8) -->
-                <div class="col-span-8 space-y-6">
+                <div class="lg:col-span-8 space-y-6">
                     
                     <!-- Fund Utilization Progress Card -->
                     <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-4">
@@ -324,7 +324,7 @@
                 </div>
 
                 <!-- Right Column (Span 4) -->
-                <div class="col-span-4 space-y-6">
+                <div class="lg:col-span-4 space-y-6">
                     
                     <!-- Fund Controls Card -->
                     <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-4">
