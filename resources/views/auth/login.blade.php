@@ -39,6 +39,11 @@
                             {{ session('status') ?? session('success') }}
                         </div>
                     @endif
+                    @if(session('session_expired'))
+                        <div class="alert alert-warning py-2 small rounded-3 mb-3 text-center" role="alert">
+                            {{ session('session_expired') }}
+                        </div>
+                    @endif
 
                     <div class="role-switch-container">
                         <button type="button" class="role-btn active" id="btn-user" onclick="switchRole('student')">User</button>
